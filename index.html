@@ -405,7 +405,7 @@
     font-family: inherit;
   }
 
-  /* Page / Scene Time Tracker inside Goal Card */
+  /* Page / Scene & WebNovel Cards inside Goal Card */
   .page-summary-badges {
     display: flex;
     flex-wrap: wrap;
@@ -453,13 +453,27 @@
   .page-title { font-size: 14px; font-weight: 800; color: var(--ink); }
   .page-item.done .page-title { text-decoration: line-through; color: var(--sub); }
   .page-memo { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .page-conv { font-size: 11px; color: var(--sub); margin-top: 2px; font-weight: 600; }
   .page-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-top: 10px;
     padding-left: 34px;
     flex-wrap: wrap;
+  }
+  .mini-bar {
+    height: 4px;
+    background: var(--surface);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 0 34px;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    background: var(--action);
+    border-radius: 999px;
+    transition: width 0.2s ease;
   }
   .stepper {
     display: inline-flex;
@@ -663,9 +677,6 @@
   .cal-cell.selected { border: 1.5px solid var(--ink); background: var(--card); }
   .cal-num { font-size: 12px; font-weight: 800; color: var(--ink); }
   .cal-tag { font-size: 9px; font-weight: 700; margin-top: 3px; padding: 1px 5px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .t-pt { background: var(--action-bg); color: var(--action); }
-  .t-wt { background: #E9E9EF; color: var(--ink); }
-  .t-etc { background: var(--coral-bg); color: var(--coral); }
   .t-rest { background: var(--action-bg); color: var(--action); }
   .t-hr { color: var(--action); font-size: 10px; font-weight: 800; margin-top: 2px; }
 
@@ -711,7 +722,7 @@
   }
   .legend-val { color: var(--ink); font-weight: 800; }
 
-  /* Weekly Fixed List */
+  /* Weekly Fixed List & Apple-style Pastel Swatches */
   .fixed-row {
     display: flex;
     justify-content: space-between;
@@ -744,6 +755,52 @@
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid var(--border);
+  }
+  .color-palette-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .color-palette-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    padding: 4px 2px;
+  }
+  .color-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(11, 11, 12, 0.08);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .color-dot:active { transform: scale(0.92); }
+  .color-dot.selected {
+    box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 4.2px var(--ink);
+    border-color: transparent;
+  }
+  .color-dot.custom-dot {
+    background: #ECECF1;
+    border: 1.5px solid #D5D5DE;
+    overflow: hidden;
+  }
+  .color-dot.custom-dot input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: none;
+    padding: 0;
   }
 
   /* Cloud Sync Box inside Modal */
@@ -877,7 +934,7 @@
   <div class="card">
     <div class="date-nav" style="margin-bottom:0;">
       <button class="btn-sm" onclick="moveDate(-1)">&lt; 이전날</button>
-      <div class="date-pill" id="cur-date-label">2026-12-01 (화)</div>
+      <div class="date-pill" id="cur-date-label">2026-12-02 (수)</div>
       <button class="btn-sm" onclick="moveDate(1)">다음날 &gt;</button>
     </div>
   </div>
@@ -1006,7 +1063,7 @@
         <div class="card-title">수면 계산기</div>
         <div class="card-sub">30분 뒤 입면 기준으로 최적 기상 시각을 계산합니다</div>
       </div>
-      <span class="badge b-blue" id="health-date-label">12/01</span>
+      <span class="badge b-blue" id="health-date-label">12/02</span>
     </div>
 
     <div class="awake-banner">
@@ -1128,6 +1185,7 @@
         <option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option>
         <option value="checklist">체크리스트형 (예: 일정 준비, 피드백)</option>
         <option value="pages">장면·페이지별 시간형 (그림책·웹툰 등)</option>
+        <option value="webnovel">웹소설 회차·글자수형 (1화 5,000자 기준)</option>
       </select>
     </div>
     <div class="field">
@@ -1184,6 +1242,22 @@
         <input type="text" id="g-page-subtitle" placeholder="예: 1차 스케치 마감 목표">
       </div>
     </div>
+    <div id="g-novel-fields" style="display:none;">
+      <div class="time-grid">
+        <div class="field">
+          <label>목표 회차 수 (화)</label>
+          <input type="number" id="g-novel-count" value="10" min="1" max="200">
+        </div>
+        <div class="field">
+          <label>1화당 목표 글자수</label>
+          <input type="number" id="g-novel-chars" value="5000" min="500" step="500">
+        </div>
+      </div>
+      <div class="field">
+        <label>부제 / 메모 (선택)</label>
+        <input type="text" id="g-novel-subtitle" placeholder="예: 공백 포함 1화 5,000자 기준 · 투고 목표">
+      </div>
+    </div>
     <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
       <button class="btn-sm" id="g-del-btn" style="color:var(--coral); display:none;" onclick="deleteGoal()">삭제</button>
       <button class="btn-sm" onclick="closeModal('goal-modal')">취소</button>
@@ -1231,7 +1305,7 @@
   </div>
 </div>
 
-<!-- 요일별 고정 일정 설정 모달 -->
+<!-- 요일별 고정 일정 설정 모달 (파스텔 7색 + 커스텀 피커) -->
 <div class="modal-bg" id="fixed-modal">
   <div class="modal">
     <h3>요일별 고정 일정 설정</h3>
@@ -1241,24 +1315,21 @@
     <div id="fixed-days-list"></div>
 
     <div id="fixed-editor-box" class="fixed-editor-box" style="display:none;">
-      <div style="font-size:13px; font-weight:800; color:var(--action); margin-bottom:8px;" id="fixed-editor-title">월요일 일정 편집</div>
-      <div class="time-grid">
-        <div class="field">
-          <label>달력 짧은 표시 (2~3자)</label>
-          <input type="text" id="fx-short" placeholder="예: PT, 수업">
+      <div style="font-size:13px; font-weight:800; color:var(--action); margin-bottom:10px;" id="fixed-editor-title">월요일 일정 편집</div>
+      <div class="field">
+        <label>달력 짧은 표시 (2~3자)</label>
+        <input type="text" id="fx-short" placeholder="예: PT, 웹툰" oninput="updateFixedColorPreview()">
+      </div>
+      <div class="field">
+        <div class="color-palette-head">
+          <label style="margin-bottom:0;">태그 색상</label>
+          <span id="fx-color-preview" class="cal-tag" style="margin-top:0; font-size:11px; padding:3px 9px;">미리보기</span>
         </div>
-        <div class="field">
-          <label>배지 색상</label>
-          <select id="fx-color">
-            <option value="t-pt">퍼플 (운동/고정)</option>
-            <option value="t-wt">차콜 (수업/강의)</option>
-            <option value="t-etc">코랄 (기타)</option>
-          </select>
-        </div>
+        <div class="color-palette-wrap" id="fx-color-palette"></div>
       </div>
       <div class="field">
         <label>일정 이름</label>
-        <input type="text" id="fx-name" placeholder="예: 오후 운동 및 이동">
+        <input type="text" id="fx-name" placeholder="예: 오후 운동 및 이동" oninput="updateFixedColorPreview()">
       </div>
       <div class="time-grid">
         <div class="field">
@@ -1418,6 +1489,33 @@
   </div>
 </div>
 
+<!-- 웹소설 개별 회차 편집 모달 -->
+<div class="modal-bg" id="novel-ep-modal">
+  <div class="modal">
+    <h3 id="n-modal-title">회차 편집</h3>
+    <div class="field">
+      <label>회차 이름</label>
+      <input type="text" id="n-title" placeholder="예: 1화">
+    </div>
+    <div class="field">
+      <label>현재 글자수 (공백 포함)</label>
+      <input type="number" id="n-chars" value="0" min="0" step="100" oninput="updateNovelModalConv()">
+      <div id="n-conv-preview" style="font-size:11px; color:var(--action); font-weight:700; margin-top:5px;">
+        200자 원고지 약 0매 · 한글 A4 10pt 약 0.0장
+      </div>
+    </div>
+    <div class="field">
+      <label>회차 메모 / 소제목 (선택)</label>
+      <input type="text" id="n-memo" placeholder="예: 프롤로그, 1차 퇴고 완료">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn-sm" id="n-del-btn" style="color:var(--coral); display:none;" onclick="deleteNovelEp()">삭제</button>
+      <button class="btn-sm" onclick="closeModal('novel-ep-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--ink); color:#fff; border-color:var(--ink);" onclick="saveNovelEp()">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- 클라우드 자동 연동 & 백업/복원 모달 -->
 <div class="modal-bg" id="backup-modal">
   <div class="modal">
@@ -1479,6 +1577,16 @@ const DEFAULT_SUPPS = ['비타민 D3', '아스타잔틴', 'L-테아닌', '비타
 const DEFAULT_REST_CHECKS = ['따뜻한 식사', '수분 충분히 섭취', '낮잠·눈 휴식', '가벼운 스트레칭', '약·영양제 챙기기'];
 const DEFAULT_ADHD = ['메디키넷', '콘서타', '없음/휴약'];
 
+const PASTEL_PRESETS = [
+  { id: 'pastel-red',    name: '로즈 코랄', dot: '#F48C8C', bg: '#FFECEC', fg: '#C94A4A' },
+  { id: 'pastel-orange', name: '피치',      dot: '#F6B07A', bg: '#FFF1E5', fg: '#C46A2B' },
+  { id: 'pastel-yellow', name: '버터',      dot: '#EED16B', bg: '#FDF7DC', fg: '#9A7B16' },
+  { id: 'pastel-green',  name: '세이지',    dot: '#8AD0A6', bg: '#E9F7EF', fg: '#2F7D52' },
+  { id: 'pastel-blue',   name: '스카이',    dot: '#84B6F4', bg: '#EAF4FF', fg: '#3572C4' },
+  { id: 'pastel-purple', name: '라벤더',    dot: '#A599FA', bg: '#F1EFFE', fg: '#6D5CE7' },
+  { id: 'pastel-gray',   name: '슬레이트',  dot: '#9E9EA8', bg: '#EFEFF4', fg: '#4A4A54' }
+];
+
 const EMPTY_WEEKLY_FIXED = { 0: null, 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
 
 function getTodayDateStr() {
@@ -1512,7 +1620,10 @@ let editBlockIdx = -1;
 let editGoalIdx = -1;
 let editPageGoalIdx = -1;
 let editPageItemIdx = -1;
+let editNovelGoalIdx = -1;
+let editNovelEpIdx = -1;
 let editFixedDow = null;
+let selectedFixedColor = 'pastel-purple';
 let suppEditMode = false;
 let adhdEditMode = false;
 let restCheckEditMode = false;
@@ -1625,6 +1736,48 @@ async function manualSave() {
   } else {
     showToast('로컬에 저장되었습니다!');
   }
+}
+
+/* ==================== 컬러 계산 유틸 (파스텔 7색 + 커스텀) ==================== */
+function normalizeLegacyColor(c) {
+  if (!c) return 'pastel-purple';
+  if (c === 't-pt') return 'pastel-purple';
+  if (c === 't-wt') return 'pastel-gray';
+  if (c === 't-etc') return 'pastel-red';
+  return c;
+}
+
+function hexToRgb(hex) {
+  const clean = (hex || '#A599FA').replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map(x => x + x).join('') : clean;
+  const num = parseInt(full, 16);
+  if (isNaN(num)) return { r: 165, g: 153, b: 250 };
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+function getFixedColorStyle(colorVal) {
+  const norm = normalizeLegacyColor(colorVal);
+  const preset = PASTEL_PRESETS.find(p => p.id === norm);
+  if (preset) return { bg: preset.bg, fg: preset.fg, dot: preset.dot };
+
+  if (typeof norm === 'string' && norm.startsWith('#')) {
+    const { r, g, b } = hexToRgb(norm);
+    const bgR = Math.round(255 * 0.84 + r * 0.16);
+    const bgG = Math.round(255 * 0.84 + g * 0.16);
+    const bgB = Math.round(255 * 0.84 + b * 0.16);
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const factor = lum > 155 ? 0.52 : (lum > 110 ? 0.72 : 0.9);
+    const fgR = Math.round(r * factor);
+    const fgG = Math.round(g * factor);
+    const fgB = Math.round(b * factor);
+    return {
+      bg: `rgb(${bgR}, ${bgG}, ${bgB})`,
+      fg: `rgb(${fgR}, ${fgG}, ${fgB})`,
+      dot: norm
+    };
+  }
+  const def = PASTEL_PRESETS[5];
+  return { bg: def.bg, fg: def.fg, dot: def.dot };
 }
 
 /* ==================== GitHub Secret Gist 자동 동기화 엔진 ==================== */
@@ -1845,7 +1998,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-/* ==================== 날짜/시간 유틸리티 ==================== */
+/* ==================== 날짜/시간/환산 유틸리티 ==================== */
 function getDow(dateStr) {
   const [y,m,d] = dateStr.split('-').map(Number);
   return new Date(y, m - 1, d).getDay();
@@ -1973,6 +2126,15 @@ function fmtHours(h) {
   const num = Number(h) || 0;
   return Number.isInteger(num) ? `${num}h` : `${num.toFixed(1)}h`;
 }
+function fmtComma(n) {
+  return (Number(n) || 0).toLocaleString('ko-KR');
+}
+function calcManuscriptPages(chars) {
+  return Math.round((Number(chars) || 0) / 167);
+}
+function calcA4Pages(chars) {
+  return ((Number(chars) || 0) / 1200).toFixed(1);
+}
 
 function switchTab(id, btn) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2015,7 +2177,7 @@ function renderProj() {
     container.innerHTML = `
       <div class="card empty-card">
         <div class="empty-title">목표를 추가해 보세요</div>
-        <div>아래 '+ 목표 추가' 버튼을 눌러 진행 중인 프로젝트나<br>체크리스트, 장면별 그림 작업을 자유롭게 관리할 수 있어요.</div>
+        <div>아래 '+ 목표 추가' 버튼을 눌러 진행 중인 프로젝트나<br>체크리스트, 그림책·웹소설 작업을 자유롭게 관리할 수 있어요.</div>
       </div>
     `;
     return;
@@ -2117,6 +2279,79 @@ function renderProj() {
             </div>
           </div>
           ${pagesHtml}
+        </div>
+      `;
+    } else if (g.type === 'webnovel') {
+      const eps = Array.isArray(g.episodes) ? g.episodes : [];
+      const charsPerEp = Math.max(500, Number(g.charsPerEp) || 5000);
+      const totalEpCnt = eps.length;
+      const doneEpCnt = eps.filter(e => e.done).length;
+      const totalChars = eps.reduce((sum, e) => sum + (Number(e.chars) || 0), 0);
+      const targetTotalChars = totalEpCnt * charsPerEp;
+      const pct = targetTotalChars > 0 ? Math.min(100, Math.round((totalChars / targetTotalChars) * 100)) : 0;
+      const isCollapsed = !!g.collapsed;
+
+      const epsHtml = isCollapsed ? '' : `
+        <div class="page-list-wrap">
+          ${eps.map((ep, eIdx) => {
+            const c = Number(ep.chars) || 0;
+            const epPct = Math.min(100, Math.round((c / charsPerEp) * 100));
+            const reached = c >= charsPerEp;
+            const badgeCls = (ep.done || reached) ? 'b-blue' : 'b-sky';
+            const badgeText = ep.done
+              ? `완료 · ${fmtComma(c)}자`
+              : `${fmtComma(c)} / ${fmtComma(charsPerEp)}자`;
+            return `
+              <div class="page-item ${ep.done ? 'done' : ''}">
+                <div class="page-top">
+                  <div class="page-left">
+                    <div class="check-circle ${ep.done ? 'checked' : ''}" onclick="toggleNovelDone(${idx}, ${eIdx})">${ep.done ? '✓' : ''}</div>
+                    <div>
+                      <div class="page-title">${ep.title}</div>
+                      ${ep.memo ? `<div class="page-memo">${ep.memo}</div>` : ''}
+                      <div class="page-conv">원고지 약 ${calcManuscriptPages(c)}매 · A4 약 ${calcA4Pages(c)}장</div>
+                    </div>
+                  </div>
+                  <span class="badge ${badgeCls}">${badgeText}</span>
+                </div>
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:${epPct}%"></div></div>
+                <div class="page-actions">
+                  <button class="btn-xs" onclick="adjNovelChars(${idx}, ${eIdx}, -500)">-500</button>
+                  <button class="btn-xs" onclick="adjNovelChars(${idx}, ${eIdx}, 500)">+500</button>
+                  <button class="btn-xs" onclick="adjNovelChars(${idx}, ${eIdx}, 1000)">+1,000</button>
+                  <button class="btn-xs" onclick="openNovelEpModal(${idx}, ${eIdx})">편집</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      return `
+        <div class="card goal-card" data-goal-idx="${idx}">
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="drag-handle" data-idx="${idx}" title="드래그하여 순서 변경">⋮⋮</span>
+              <div class="card-title">${g.title}</div>
+              <button class="btn-xs" onclick="openGoalModal(${idx})">편집</button>
+            </div>
+            <span class="badge b-blue">${pct}%</span>
+          </div>
+          ${g.subtitle ? `<div style="font-size:12px; color:var(--sub); margin-bottom:4px;">${g.subtitle}</div>` : ''}
+          <div class="page-summary-badges">
+            <span class="badge b-blue">${doneEpCnt}/${totalEpCnt}화 완료</span>
+            <span class="badge b-sky">누적 ${fmtComma(totalChars)}자</span>
+            <span class="badge b-purple">원고지 약 ${calcManuscriptPages(totalChars)}매 · A4 약 ${calcA4Pages(totalChars)}장</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="page-controls-bar">
+            <button class="btn-xs" onclick="toggleGoalCollapse(${idx})">${isCollapsed ? `회차 펼치기 (${totalEpCnt}화) ▼` : '회차 접기 ▲'}</button>
+            <div style="display:flex; gap:5px;">
+              <button class="btn-xs" onclick="removeLastNovelEp(${idx})">- 화 빼기</button>
+              <button class="btn-xs" style="background:var(--action-bg); color:var(--action); border-color:transparent;" onclick="openNovelEpModal(${idx}, -1)">+ 화 추가</button>
+            </div>
+          </div>
+          ${epsHtml}
         </div>
       `;
     } else {
@@ -2247,6 +2482,7 @@ function toggleGoalCollapse(gIdx) {
   saveLocalOnly(); renderProj();
 }
 
+/* 그림책·웹툰 페이지형 액션 */
 function removeLastPage(gIdx) {
   const g = state.goals[gIdx];
   if (!Array.isArray(g.pages) || g.pages.length === 0) return;
@@ -2323,11 +2559,92 @@ function deletePageItem() {
   }
 }
 
+/* 웹소설 회차·글자수형 액션 */
+function removeLastNovelEp(gIdx) {
+  const g = state.goals[gIdx];
+  if (!Array.isArray(g.episodes) || g.episodes.length === 0) return;
+  const removed = g.episodes.pop();
+  saveState();
+  renderProj();
+  showToast(`'${removed.title}'이(가) 삭제되었습니다`);
+}
+
+function toggleNovelDone(gIdx, eIdx) {
+  const ep = state.goals[gIdx].episodes[eIdx];
+  ep.done = !ep.done;
+  saveState(); renderProj();
+}
+
+function adjNovelChars(gIdx, eIdx, delta) {
+  const ep = state.goals[gIdx].episodes[eIdx];
+  ep.chars = Math.max(0, (Number(ep.chars) || 0) + delta);
+  saveState(); renderProj();
+}
+
+function updateNovelModalConv() {
+  const c = Math.max(0, Number(document.getElementById('n-chars').value) || 0);
+  document.getElementById('n-conv-preview').textContent =
+    `200자 원고지 약 ${calcManuscriptPages(c)}매 · 한글 A4 10pt 약 ${calcA4Pages(c)}장`;
+}
+
+function openNovelEpModal(gIdx, eIdx) {
+  editNovelGoalIdx = gIdx;
+  editNovelEpIdx = eIdx;
+  const g = state.goals[gIdx];
+  const delBtn = document.getElementById('n-del-btn');
+  if (eIdx >= 0) {
+    const ep = g.episodes[eIdx];
+    document.getElementById('n-modal-title').textContent = `${ep.title} 편집`;
+    document.getElementById('n-title').value = ep.title || '';
+    document.getElementById('n-chars').value = ep.chars || 0;
+    document.getElementById('n-memo').value = ep.memo || '';
+    delBtn.style.display = 'inline-block';
+  } else {
+    const nextNum = (g.episodes || []).length + 1;
+    document.getElementById('n-modal-title').textContent = '새 회차 추가';
+    document.getElementById('n-title').value = `${nextNum}화`;
+    document.getElementById('n-chars').value = 0;
+    document.getElementById('n-memo').value = '';
+    delBtn.style.display = 'none';
+  }
+  updateNovelModalConv();
+  document.getElementById('novel-ep-modal').classList.add('open');
+}
+
+function saveNovelEp() {
+  if (editNovelGoalIdx < 0) return;
+  const g = state.goals[editNovelGoalIdx];
+  if (!Array.isArray(g.episodes)) g.episodes = [];
+  const title = document.getElementById('n-title').value.trim() || `${g.episodes.length + 1}화`;
+  const chars = Math.max(0, Number(document.getElementById('n-chars').value) || 0);
+  const memo = document.getElementById('n-memo').value.trim();
+
+  if (editNovelEpIdx >= 0) {
+    const existing = g.episodes[editNovelEpIdx];
+    g.episodes[editNovelEpIdx] = { title, chars, memo, done: !!existing.done };
+  } else {
+    g.episodes.push({ title, chars, memo, done: false });
+    g.collapsed = false;
+  }
+  closeModal('novel-ep-modal');
+  saveState(); renderProj(); showToast('저장되었습니다');
+}
+
+function deleteNovelEp() {
+  if (editNovelGoalIdx >= 0 && editNovelEpIdx >= 0) {
+    state.goals[editNovelGoalIdx].episodes.splice(editNovelEpIdx, 1);
+    closeModal('novel-ep-modal');
+    saveState(); renderProj(); showToast('삭제되었습니다');
+  }
+}
+
+/* 목표 추가/편집 모달 */
 function toggleGoalFields() {
   const type = document.getElementById('g-type').value;
   document.getElementById('g-progress-fields').style.display = type === 'progress' ? 'block' : 'none';
   document.getElementById('g-checklist-fields').style.display = type === 'checklist' ? 'block' : 'none';
   document.getElementById('g-pages-fields').style.display = type === 'pages' ? 'block' : 'none';
+  document.getElementById('g-novel-fields').style.display = type === 'webnovel' ? 'block' : 'none';
 }
 
 function openGoalModal(idx) {
@@ -2348,6 +2665,9 @@ function openGoalModal(idx) {
     document.getElementById('g-page-default-hr').value = g.defaultHr || 3;
     document.getElementById('g-page-unit').value = g.unit || '장';
     document.getElementById('g-page-subtitle').value = g.subtitle || '';
+    document.getElementById('g-novel-count').value = (g.type === 'webnovel' && Array.isArray(g.episodes)) ? g.episodes.length : 10;
+    document.getElementById('g-novel-chars').value = g.charsPerEp || 5000;
+    document.getElementById('g-novel-subtitle').value = g.subtitle || '';
     delBtn.style.display = 'inline-block';
   } else {
     document.getElementById('g-modal-title').textContent = '새 목표 추가';
@@ -2363,6 +2683,9 @@ function openGoalModal(idx) {
     document.getElementById('g-page-default-hr').value = 3;
     document.getElementById('g-page-unit').value = '장';
     document.getElementById('g-page-subtitle').value = '';
+    document.getElementById('g-novel-count').value = 10;
+    document.getElementById('g-novel-chars').value = 5000;
+    document.getElementById('g-novel-subtitle').value = '';
     delBtn.style.display = 'none';
   }
   toggleGoalFields();
@@ -2408,6 +2731,32 @@ function saveGoal() {
         title: `${i + 1}${unit}`,
         hours: defHr,
         tag: '보통',
+        memo: '',
+        done: false
+      }));
+      obj.collapsed = false;
+    }
+  } else if (type === 'webnovel') {
+    const cnt = Math.min(200, Math.max(1, Number(document.getElementById('g-novel-count').value) || 10));
+    const charsPerEp = Math.max(500, Number(document.getElementById('g-novel-chars').value) || 5000);
+    obj.charsPerEp = charsPerEp;
+    obj.subtitle = document.getElementById('g-novel-subtitle').value.trim();
+    if (existing && existing.type === 'webnovel' && Array.isArray(existing.episodes)) {
+      let updatedEps = existing.episodes.slice(0, cnt);
+      while (updatedEps.length < cnt) {
+        updatedEps.push({
+          title: `${updatedEps.length + 1}화`,
+          chars: 0,
+          memo: '',
+          done: false
+        });
+      }
+      obj.episodes = updatedEps;
+      obj.collapsed = !!existing.collapsed;
+    } else {
+      obj.episodes = Array.from({ length: cnt }, (_, i) => ({
+        title: `${i + 1}화`,
+        chars: 0,
         memo: '',
         done: false
       }));
@@ -2927,8 +3276,8 @@ function renderCal() {
 
     let tag = '';
     if (f && (f.short || f.name)) {
-      const cls = f.color || 't-pt';
-      tag = `<div class="cal-tag ${cls}">${f.short || f.name.slice(0, 3)}</div>`;
+      const st = getFixedColorStyle(f.color);
+      tag = `<div class="cal-tag" style="background:${st.bg}; color:${st.fg};">${f.short || f.name.slice(0, 3)}</div>`;
     }
 
     let hrHtml = '';
@@ -3044,7 +3393,7 @@ function goEditToday() {
   switchTab('today', btns[1]);
 }
 
-/* 요일별 고정 일정 모달 로직 */
+/* 요일별 고정 일정 & 애플 스타일 컬러 피커 로직 */
 function openFixedModal() {
   editFixedDow = null;
   document.getElementById('fixed-editor-box').style.display = 'none';
@@ -3057,10 +3406,16 @@ function renderFixedDaysList() {
   listEl.innerHTML = DOW_ORDER.map(dow => {
     const f = state.weeklyFixed[dow];
     const isEditing = editFixedDow === dow;
-    const infoHtml = f
-      ? `<div class="fixed-row-name">${f.name} <span class="cal-tag ${f.color || 't-pt'}" style="display:inline-block; margin-left:4px;">${f.short || ''}</span></div>
-         <div class="fixed-row-sub">${fmtAmp(f.start)} ~ ${fmtAmp(f.end)}${f.memo ? ' · ' + f.memo : ''}</div>`
-      : `<div class="fixed-row-sub">등록된 고정 일정 없음</div>`;
+    let infoHtml = `<div class="fixed-row-sub">등록된 고정 일정 없음</div>`;
+    if (f) {
+      const st = getFixedColorStyle(f.color);
+      infoHtml = `
+        <div class="fixed-row-name">${f.name}
+          <span class="cal-tag" style="display:inline-block; margin-left:4px; margin-top:0; background:${st.bg}; color:${st.fg};">${f.short || ''}</span>
+        </div>
+        <div class="fixed-row-sub">${fmtAmp(f.start)} ~ ${fmtAmp(f.end)}${f.memo ? ' · ' + f.memo : ''}</div>
+      `;
+    }
     return `
       <div class="fixed-row ${isEditing ? 'active-edit' : ''}">
         <span class="fixed-dow-badge">${DOW[dow]}</span>
@@ -3071,17 +3426,68 @@ function renderFixedDaysList() {
   }).join('');
 }
 
+function renderFixedColorPalette() {
+  const norm = normalizeLegacyColor(selectedFixedColor);
+  const isCustom = typeof norm === 'string' && norm.startsWith('#');
+  const customHex = isCustom ? norm : '#A599FA';
+
+  const presetHtml = PASTEL_PRESETS.map(p => `
+    <button type="button"
+      class="color-dot ${norm === p.id ? 'selected' : ''}"
+      style="background:${p.dot};"
+      title="${p.name}"
+      onclick="pickFixedPresetColor('${p.id}')"></button>
+  `).join('');
+
+  const customStyle = isCustom ? `background:${customHex};` : '';
+  const iconStroke = isCustom ? '#FFFFFF' : '#6E6E77';
+  const customHtml = `
+    <label class="color-dot custom-dot ${isCustom ? 'selected' : ''}" style="${customStyle}" title="직접 색상 고르기">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${iconStroke}" stroke-width="2.1" style="pointer-events:none;">
+        <circle cx="9.5" cy="12" r="5.5"></circle>
+        <circle cx="14.5" cy="12" r="5.5"></circle>
+      </svg>
+      <input type="color" id="fx-custom-color" value="${customHex}" oninput="pickFixedCustomColor(this.value)">
+    </label>
+  `;
+
+  document.getElementById('fx-color-palette').innerHTML = presetHtml + customHtml;
+  updateFixedColorPreview();
+}
+
+function pickFixedPresetColor(presetId) {
+  selectedFixedColor = presetId;
+  renderFixedColorPalette();
+}
+
+function pickFixedCustomColor(hexVal) {
+  selectedFixedColor = hexVal;
+  renderFixedColorPalette();
+}
+
+function updateFixedColorPreview() {
+  const prev = document.getElementById('fx-color-preview');
+  if (!prev) return;
+  const st = getFixedColorStyle(selectedFixedColor);
+  const shortTxt = document.getElementById('fx-short').value.trim();
+  const nameTxt = document.getElementById('fx-name').value.trim();
+  prev.textContent = shortTxt || (nameTxt ? nameTxt.slice(0, 3) : '미리보기');
+  prev.style.background = st.bg;
+  prev.style.color = st.fg;
+}
+
 function selectFixedDow(dow) {
   editFixedDow = dow;
   const f = state.weeklyFixed[dow];
+  selectedFixedColor = f ? normalizeLegacyColor(f.color) : 'pastel-purple';
   document.getElementById('fixed-editor-title').textContent = `${DOW[dow]}요일 고정 일정 편집`;
   document.getElementById('fx-short').value = f ? (f.short || '') : '';
-  document.getElementById('fx-color').value = f ? (f.color || 't-pt') : 't-pt';
   document.getElementById('fx-name').value = f ? (f.name || '') : '';
   document.getElementById('fx-start').value = f ? (f.start || '15:00') : '15:00';
   document.getElementById('fx-end').value = f ? (f.end || '17:00') : '17:00';
   document.getElementById('fx-memo').value = f ? (f.memo || '') : '';
   document.getElementById('fixed-editor-box').style.display = 'block';
+  renderFixedColorPalette();
   renderFixedDaysList();
 }
 
@@ -3101,7 +3507,7 @@ function saveFixedDay() {
   const shortVal = document.getElementById('fx-short').value.trim() || name.slice(0, 2);
   state.weeklyFixed[editFixedDow] = {
     short: shortVal,
-    color: document.getElementById('fx-color').value,
+    color: selectedFixedColor || 'pastel-purple',
     name,
     start: document.getElementById('fx-start').value || '15:00',
     end: document.getElementById('fx-end').value || '17:00',
@@ -3166,6 +3572,13 @@ function copyBriefing() {
           const pct = totCnt > 0 ? Math.round((doneCnt / totCnt) * 100) : 0;
           const remHrs = pages.filter(p => !p.done).reduce((s, p) => s + (Number(p.hours) || 0), 0);
           return `- ${g.title}: ${doneCnt}/${totCnt}${g.unit || '장'} 완료 (${pct}%), 남은 예상 ${fmtHours(remHrs)}`;
+        } else if (g.type === 'webnovel') {
+          const eps = Array.isArray(g.episodes) ? g.episodes : [];
+          const doneCnt = eps.filter(e => e.done).length;
+          const totChars = eps.reduce((s, e) => s + (Number(e.chars) || 0), 0);
+          const tgtChars = eps.length * (Number(g.charsPerEp) || 5000);
+          const pct = tgtChars > 0 ? Math.min(100, Math.round((totChars / tgtChars) * 100)) : 0;
+          return `- ${g.title}: ${doneCnt}/${eps.length}화 완료, 누적 ${fmtComma(totChars)}자 (원고지 약 ${calcManuscriptPages(totChars)}매, ${pct}%)`;
         } else {
           const doneCnt = (g.items || []).filter(i => i.done).length;
           const totCnt = (g.items || []).length;
