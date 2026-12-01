@@ -281,6 +281,33 @@
   }
   .btn-dashed:hover { border-color: var(--action); color: var(--action); }
 
+  /* Segmented Toggle */
+  .seg-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #EAEAEF;
+    padding: 3px;
+    border-radius: 999px;
+    gap: 3px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sub);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .seg-btn.active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(11, 11, 12, 0.08);
+  }
+
   /* Date & Time */
   .date-nav {
     display: flex;
@@ -853,7 +880,7 @@
     margin-bottom: 12px;
   }
 
-  /* Apple-style Clean Pastel Swatches */
+  /* Clean Pastel Swatches + Minimal Light Gray Outline Picker */
   .color-palette-head {
     display: flex;
     justify-content: space-between;
@@ -885,8 +912,8 @@
     border-color: transparent;
   }
   .color-dot.custom-dot {
-    background: conic-gradient(from 0deg, #F48C8C, #F6B07A, #EED16B, #8AD0A6, #84B6F4, #A599FA, #F4A3C8, #F48C8C);
-    border: 1.5px solid rgba(11, 11, 12, 0.08);
+    background: #FFFFFF;
+    border: 1.5px solid #D8D8E0;
     overflow: hidden;
   }
   .color-dot.custom-dot input[type="color"] {
@@ -1402,7 +1429,7 @@
   </div>
 </div>
 
-<!-- 요일별 고정 일정 설정 모달 (다중 등록 + 파스텔 7색 & 커스텀 피커) -->
+<!-- 요일별 고정 일정 설정 모달 (다중 등록 + 시간 없음 옵션 + 연한 회색 라인 커스텀 피커) -->
 <div class="modal-bg" id="fixed-modal">
   <div class="modal" id="fixed-modal-body">
     <h3>요일별 고정 일정 설정</h3>
@@ -1410,7 +1437,6 @@
       요일마다 여러 개의 고정 일정을 자유롭게 추가하고 편집할 수 있어요.
     </div>
 
-    <!-- 상단 편집 영역 (클릭 시 바로 보이도록 상단 배치) -->
     <div id="fixed-editor-box" class="fixed-editor-box" style="display:none;">
       <div style="font-size:13px; font-weight:800; color:var(--action); margin-bottom:10px;" id="fixed-editor-title">월요일 고정 일정 편집</div>
       <div class="field">
@@ -1428,7 +1454,14 @@
         <label>일정 이름</label>
         <input type="text" id="fx-name" placeholder="예: 오후 운동 및 이동" oninput="updateFixedColorPreview()">
       </div>
-      <div class="time-grid">
+      <div class="field">
+        <label>시간 설정</label>
+        <div class="seg-toggle">
+          <button type="button" class="seg-btn active" id="fx-time-on-btn" onclick="setFixedNoTime(false)">시간 지정</button>
+          <button type="button" class="seg-btn" id="fx-time-off-btn" onclick="setFixedNoTime(true)">시간 없음</button>
+        </div>
+      </div>
+      <div class="time-grid" id="fx-time-fields">
         <div class="field">
           <label>시작 시각</label>
           <input type="time" id="fx-start">
@@ -1683,7 +1716,7 @@ const PASTEL_PRESETS = [
   { id: 'pastel-green',  name: '세이지',    dot: '#8AD0A6', bg: '#E9F7EF', fg: '#2F7D52' },
   { id: 'pastel-blue',   name: '스카이',    dot: '#84B6F4', bg: '#EAF4FF', fg: '#3572C4' },
   { id: 'pastel-purple', name: '라벤더',    dot: '#A599FA', bg: '#F1EFFE', fg: '#6D5CE7' },
-  { id: 'pastel-gray',   name: '슬레이트',  dot: '#9E9EA8', bg: '#EFEFF4', fg: '#4A4A54' }
+  { id: 'pastel-gray',   name: '라이트 그레이', dot: '#C4C4CE', bg: '#F1F1F5', fg: '#5A5A66' }
 ];
 
 function createEmptyWeeklyFixed() {
@@ -1727,6 +1760,7 @@ let editFixedDow = null;
 let editFixedIdx = -1;
 let highlightFixedDow = null;
 let selectedFixedColor = 'pastel-purple';
+let fixedNoTime = false;
 let suppEditMode = false;
 let adhdEditMode = false;
 let restCheckEditMode = false;
@@ -1797,6 +1831,17 @@ function normalizeWeeklyFixed(wf) {
 function getFixedList(dow) {
   const arr = state.weeklyFixed && state.weeklyFixed[dow];
   return Array.isArray(arr) ? arr : [];
+}
+
+function isFixedNoTime(f) {
+  return !f || !!f.noTime || (!f.start && !f.end);
+}
+
+function formatFixedTimeRange(f) {
+  if (isFixedNoTime(f)) return '시간 없음';
+  if (f.start && f.end) return `${fmtAmp(f.start)} ~ ${fmtAmp(f.end)}`;
+  if (f.start) return fmtAmp(f.start);
+  return '시간 없음';
 }
 
 function normalizeState() {
@@ -2130,37 +2175,50 @@ function getFixedLabel(dateStr) {
   const dow = getDow(dateStr);
   const list = getFixedList(dow);
   if (list.length === 0) return '고정일정 없음';
-  if (list.length === 1) return `${fmtAmp(list[0].start)} ${list[0].short || list[0].name}`;
-  return `${list[0].short || list[0].name} 외 ${list.length - 1}건`;
+  const first = list[0];
+  if (list.length === 1) {
+    return (!isFixedNoTime(first) && first.start)
+      ? `${fmtAmp(first.start)} ${first.short || first.name}`
+      : `${first.short || first.name}`;
+  }
+  return `${first.short || first.name} 외 ${list.length - 1}건`;
 }
 
 function getFixedBriefingLabel(dateStr) {
   const dow = getDow(dateStr);
   const list = getFixedList(dow);
   if (list.length === 0) return '고정일정 없음';
-  return list.map(f => `${fmtAmp(f.start)} ${f.short || f.name}`).join(', ');
+  return list.map(f => {
+    const t = (!isFixedNoTime(f) && f.start) ? `${fmtAmp(f.start)} ` : '';
+    return `${t}${f.short || f.name}`;
+  }).join(', ');
 }
 
 function createDefaultBlocks(dateStr) {
   const dow = getDow(dateStr);
   const list = getFixedList(dow);
+  const timedList = list.filter(f => !isFixedNoTime(f) && f.start && f.end);
+  const untimedList = list.filter(f => isFixedNoTime(f) || !f.start || !f.end);
+  const untimedNote = untimedList.length > 0
+    ? `오늘 일정: ${untimedList.map(f => f.name).join(', ')}`
+    : '';
 
-  if (list.length === 0) {
+  if (timedList.length === 0) {
     return [
-      { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: '컨디션 체크', done: false },
+      { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: untimedNote || '컨디션 체크', done: false },
       { name: '1차 집중 작업', type: 'work', start: '13:30', end: '16:30', memo: '메인 프로젝트 집중', done: false },
       { name: '휴식 및 식사', type: 'rest', start: '16:30', end: '18:00', memo: '산책·스트레칭', done: false },
       { name: '2차 집중 작업', type: 'work', start: '18:00', end: '21:00', memo: '작업 보완 및 마무리', done: false }
     ];
   }
 
-  if (list.length === 1) {
-    const f = list[0];
-    const startMin = toMin(f.start || '15:00');
-    const endMin = toMin(f.end || '17:00');
+  if (timedList.length === 1) {
+    const f = timedList[0];
+    const startMin = toMin(f.start);
+    const endMin = toMin(f.end);
     if (startMin <= 14 * 60) {
       return [
-        { name: `기상 및 ${f.short || '일정'} 준비`, type: 'prep', start: fromMin(startMin - 120), end: fromMin(startMin - 30), memo: '식사 및 이동', done: false },
+        { name: `기상 및 ${f.short || '일정'} 준비`, type: 'prep', start: fromMin(startMin - 120), end: fromMin(startMin - 30), memo: untimedNote ? `식사 및 이동 · ${untimedNote}` : '식사 및 이동', done: false },
         { name: f.name, type: 'fixed', start: f.start, end: f.end, memo: f.memo || '', done: false },
         { name: '귀가 및 휴식', type: 'rest', start: f.end, end: fromMin(endMin + 120), memo: '식사 및 회복', done: false },
         { name: '집중 작업', type: 'work', start: fromMin(endMin + 120), end: fromMin(endMin + 300), memo: '메인 프로젝트 집중', done: false }
@@ -2168,7 +2226,7 @@ function createDefaultBlocks(dateStr) {
     } else {
       const work1End = fromMin(startMin - 30);
       return [
-        { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: '물 마시기·영양제', done: false },
+        { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: untimedNote ? `물 마시기·영양제 · ${untimedNote}` : '물 마시기·영양제', done: false },
         { name: '1차 집중 작업', type: 'work', start: '13:30', end: work1End, memo: '메인 프로젝트 집중', done: false },
         { name: f.name, type: 'fixed', start: f.start, end: f.end, memo: f.memo || '', done: false },
         { name: '식사 및 휴식', type: 'rest', start: f.end, end: fromMin(endMin + 90), memo: '충분한 휴식', done: false },
@@ -2177,16 +2235,23 @@ function createDefaultBlocks(dateStr) {
     }
   }
 
-  const sorted = [...list].sort((a, b) => toMin(a.start) - toMin(b.start));
+  const sorted = [...timedList].sort((a, b) => toMin(a.start) - toMin(b.start));
   const blocks = [];
-  const firstStart = toMin(sorted[0].start || '13:00');
+  const firstStart = toMin(sorted[0].start);
   const prepStart = Math.max(480, firstStart - 90);
-  blocks.push({ name: '기상 및 준비', type: 'prep', start: fromMin(prepStart), end: fromMin(firstStart), memo: '식사 및 이동 준비', done: false });
+  blocks.push({
+    name: '기상 및 준비',
+    type: 'prep',
+    start: fromMin(prepStart),
+    end: fromMin(firstStart),
+    memo: untimedNote ? `식사 및 이동 준비 · ${untimedNote}` : '식사 및 이동 준비',
+    done: false
+  });
 
   let prevEnd = firstStart;
   sorted.forEach((f, idx) => {
-    const sMin = toMin(f.start || '15:00');
-    const eMin = toMin(f.end || '17:00');
+    const sMin = toMin(f.start);
+    const eMin = toMin(f.end);
     if (idx > 0) {
       const gap = sMin - prevEnd;
       if (gap >= 90) {
@@ -3471,7 +3536,8 @@ function renderCal() {
   const curFixedList = getFixedList(curDow);
   const fixedHeaderPills = curFixedList.map((f, fi) => {
     const st = getFixedColorStyle(f.color);
-    return `<button type="button" class="cal-detail-fixed-pill" style="background:${st.bg}; color:${st.fg};" onclick="openFixedDirect(${curDow}, ${fi}, event)" title="눌러서 일정 편집">${f.short || f.name} ${fmtAmp(f.start)}</button>`;
+    const timePart = (!isFixedNoTime(f) && f.start) ? ` ${fmtAmp(f.start)}` : '';
+    return `<button type="button" class="cal-detail-fixed-pill" style="background:${st.bg}; color:${st.fg};" onclick="openFixedDirect(${curDow}, ${fi}, event)" title="눌러서 일정 편집">${f.short || f.name}${timePart}</button>`;
   }).join('');
 
   const isRest = !!(day.restMode && day.restMode.active);
@@ -3603,6 +3669,13 @@ function openFixedDayList(dow, ev) {
   if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+function setFixedNoTime(isNoTime) {
+  fixedNoTime = !!isNoTime;
+  document.getElementById('fx-time-on-btn').classList.toggle('active', !fixedNoTime);
+  document.getElementById('fx-time-off-btn').classList.toggle('active', fixedNoTime);
+  document.getElementById('fx-time-fields').style.display = fixedNoTime ? 'none' : 'grid';
+}
+
 function renderFixedDaysList() {
   const listEl = document.getElementById('fixed-days-list');
   listEl.innerHTML = DOW_ORDER.map(dow => {
@@ -3623,7 +3696,7 @@ function renderFixedDaysList() {
                   <span>${f.name}</span>
                   <span class="cal-tag" style="margin-top:0; background:${st.bg}; color:${st.fg};">${f.short || ''}</span>
                 </div>
-                <div class="fixed-row-sub">${fmtAmp(f.start)} ~ ${fmtAmp(f.end)}${f.memo ? ' · ' + f.memo : ''}</div>
+                <div class="fixed-row-sub">${formatFixedTimeRange(f)}${f.memo ? ' · ' + f.memo : ''}</div>
               </div>
               <button class="btn-xs" onclick="selectFixedItem(${dow}, ${idx})">편집</button>
             </div>
@@ -3659,7 +3732,7 @@ function renderFixedColorPalette() {
       onclick="pickFixedPresetColor('${p.id}')"></button>
   `).join('');
 
-  const customStyle = isCustom ? `background:${customHex};` : '';
+  const customStyle = isCustom ? `background:${customHex}; border-color:transparent;` : '';
   const customHtml = `
     <label class="color-dot custom-dot ${isCustom ? 'selected' : ''}" style="${customStyle}" title="직접 색상 고르기">
       <input type="color" id="fx-custom-color" value="${customHex}" oninput="pickFixedCustomColor(this.value)">
@@ -3704,9 +3777,10 @@ function selectFixedItem(dow, itemIdx) {
     f ? `${DOW[dow]}요일 고정 일정 편집` : `${DOW[dow]}요일 고정 일정 추가`;
   document.getElementById('fx-short').value = f ? (f.short || '') : '';
   document.getElementById('fx-name').value = f ? (f.name || '') : '';
-  document.getElementById('fx-start').value = f ? (f.start || '15:00') : '15:00';
-  document.getElementById('fx-end').value = f ? (f.end || '17:00') : '17:00';
+  document.getElementById('fx-start').value = (f && f.start) ? f.start : '15:00';
+  document.getElementById('fx-end').value = (f && f.end) ? f.end : '17:00';
   document.getElementById('fx-memo').value = f ? (f.memo || '') : '';
+  setFixedNoTime(f ? isFixedNoTime(f) : false);
   delBtn.style.display = f ? 'inline-block' : 'none';
 
   document.getElementById('fixed-editor-box').style.display = 'block';
@@ -3730,12 +3804,17 @@ function saveFixedDay() {
     return;
   }
   const shortVal = document.getElementById('fx-short').value.trim() || name.slice(0, 2);
+  const rawStart = document.getElementById('fx-start').value || '';
+  const rawEnd = document.getElementById('fx-end').value || '';
+  const noTimeFlag = fixedNoTime || (!rawStart && !rawEnd);
+
   const item = {
     short: shortVal,
     color: selectedFixedColor || 'pastel-purple',
     name,
-    start: document.getElementById('fx-start').value || '15:00',
-    end: document.getElementById('fx-end').value || '17:00',
+    noTime: noTimeFlag,
+    start: noTimeFlag ? '' : rawStart,
+    end: noTimeFlag ? '' : rawEnd,
     memo: document.getElementById('fx-memo').value.trim()
   };
 
@@ -3745,7 +3824,14 @@ function saveFixedDay() {
   } else {
     list.push(item);
   }
-  list.sort((a, b) => toMin(a.start) - toMin(b.start));
+  list.sort((a, b) => {
+    const aNo = isFixedNoTime(a);
+    const bNo = isFixedNoTime(b);
+    if (aNo && !bNo) return -1;
+    if (!aNo && bNo) return 1;
+    if (aNo && bNo) return 0;
+    return toMin(a.start) - toMin(b.start);
+  });
   state.weeklyFixed[editFixedDow] = list;
 
   editFixedDow = null;
