@@ -3,24 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>단단디 작업 트래커</title>
+<title>Moonlit Atelier</title>
 <style>
   :root {
-    --bg: #f4f6f9;
+    --bg: #faf7fc;
     --card: #ffffff;
-    --text: #191f28;
-    --sub: #6b7684;
-    --border: #e5e8eb;
-    --blue: #3182f6;
-    --blue-bg: #e8f3ff;
-    --green: #00b050;
-    --green-bg: #e6f7ed;
-    --purple: #7c3aed;
-    --purple-bg: #f3e8ff;
-    --orange: #f59e0b;
-    --orange-bg: #fef3c7;
-    --red: #f04452;
-    --red-bg: #ffeeee;
+    --text: #282233;
+    --sub: #7b7189;
+    --border: #ece5f4;
+    --blue: #7e64d6;
+    --blue-bg: #f2edff;
+    --green: #cf4f86;
+    --green-bg: #fff0f6;
+    --purple: #9b6be3;
+    --purple-bg: #f6f0ff;
+    --orange: #ec6aa6;
+    --orange-bg: #ffeef6;
+    --red: #e04f6d;
+    --red-bg: #fff0f3;
+    --ink: #2e243d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -42,7 +43,14 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .title-wrap h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+  .title-wrap h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    background: linear-gradient(135deg, #6e52cc 0%, #d85a93 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
   .save-dot { font-size: 11px; color: var(--green); font-weight: 700; margin-top: 2px; }
   .header-btns { display: flex; gap: 5px; flex-wrap: wrap; }
   .btn-top {
@@ -56,14 +64,14 @@
   }
   .btn-top:active { opacity: 0.75; }
   .btn-save { background: var(--blue); color: #fff; }
-  .btn-dark { background: #191f28; color: #fff; }
+  .btn-dark { background: var(--ink); color: #fff; }
   .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
 
   /* Tabs */
   .tabs {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    background: #e9ecef;
+    background: #efeaf6;
     padding: 4px;
     border-radius: 14px;
     margin-bottom: 14px;
@@ -83,7 +91,7 @@
   .tab-btn.active {
     background: #fff;
     color: var(--text);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    box-shadow: 0 2px 8px rgba(126, 100, 214, 0.12);
   }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
@@ -94,7 +102,7 @@
     border-radius: 18px;
     padding: 16px;
     margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    box-shadow: 0 2px 10px rgba(126, 100, 214, 0.04);
     border: 1px solid var(--border);
   }
   .card-head {
@@ -107,6 +115,16 @@
   .card-head-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .card-title { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
   .card-sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
+
+  /* Empty State */
+  .empty-card {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--sub);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .empty-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
 
   /* Goal Drag & Drop */
   .goal-card {
@@ -122,7 +140,7 @@
     margin-left: -6px;
     margin-right: -2px;
     border-radius: 8px;
-    color: #adb5bd;
+    color: #bfb5cc;
     font-size: 15px;
     font-weight: 800;
     letter-spacing: -2px;
@@ -131,13 +149,13 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  .drag-handle:hover { background: #f1f3f5; color: var(--sub); }
+  .drag-handle:hover { background: #f6f2fb; color: var(--sub); }
   .drag-handle:active { cursor: grabbing; background: var(--blue-bg); color: var(--blue); }
   .goal-card.dragging {
     opacity: 0.72;
     transform: scale(0.99);
     border-color: var(--blue);
-    box-shadow: 0 10px 24px rgba(49, 130, 246, 0.18);
+    box-shadow: 0 10px 24px rgba(126, 100, 214, 0.18);
     z-index: 10;
   }
   .goal-card.drop-above::before,
@@ -147,9 +165,9 @@
     left: 6px;
     right: 6px;
     height: 4px;
-    background: var(--blue);
+    background: linear-gradient(90deg, var(--blue), var(--green));
     border-radius: 999px;
-    box-shadow: 0 0 8px rgba(49, 130, 246, 0.45);
+    box-shadow: 0 0 8px rgba(126, 100, 214, 0.4);
     z-index: 20;
     pointer-events: none;
   }
@@ -167,20 +185,20 @@
   .b-blue { background: var(--blue-bg); color: var(--blue); }
   .b-green { background: var(--green-bg); color: var(--green); }
   .b-purple { background: var(--purple-bg); color: var(--purple); }
-  .b-orange { background: var(--orange-bg); color: #b45309; }
+  .b-orange { background: var(--orange-bg); color: #c2427c; }
   .b-red { background: var(--red-bg); color: var(--red); }
 
   /* Progress & Buttons */
   .progress-bar {
     height: 10px;
-    background: #edf1f5;
+    background: #f2ecf8;
     border-radius: 999px;
     overflow: hidden;
     margin: 10px 0;
   }
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--blue), var(--green));
+    background: linear-gradient(90deg, #8a6fe0, #ec6aa6);
     border-radius: 999px;
     transition: width 0.25s;
   }
@@ -197,7 +215,7 @@
   }
   .btn-xs {
     border: 1px solid var(--border);
-    background: #f8f9fa;
+    background: #faf7fc;
     color: var(--sub);
     padding: 4px 8px;
     border-radius: 8px;
@@ -232,7 +250,7 @@
   .btn-dark-full {
     width: 100%;
     border: none;
-    background: #191f28;
+    background: var(--ink);
     color: #fff;
     padding: 13px;
     border-radius: 12px;
@@ -243,8 +261,8 @@
   }
   .btn-dashed {
     width: 100%;
-    border: 1.5px dashed #b0c4de;
-    background: #f8fbff;
+    border: 1.5px dashed #d3c2ee;
+    background: #fbf8ff;
     color: var(--blue);
     padding: 12px;
     border-radius: 14px;
@@ -277,7 +295,7 @@
     margin-bottom: 10px;
   }
   .time-box {
-    background: #f8f9fa;
+    background: #faf7fc;
     padding: 10px 12px;
     border-radius: 12px;
     border: 1px solid var(--border);
@@ -307,7 +325,7 @@
     margin-bottom: 10px;
     background: #fff;
   }
-  .block-item.done { background: #fafbfc; opacity: 0.85; }
+  .block-item.done { background: #fcfafd; opacity: 0.85; }
   .block-top {
     display: flex;
     justify-content: space-between;
@@ -320,7 +338,7 @@
     height: 24px;
     min-width: 24px;
     border-radius: 50%;
-    border: 2px solid #cbd5e1;
+    border: 2px solid #d9cde8;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -333,7 +351,7 @@
   .check-circle.checked { background: var(--green); border-color: var(--green); }
   .block-name { font-size: 14px; font-weight: 800; }
   .block-item.done .block-name { text-decoration: line-through; color: var(--sub); }
-  .block-time { font-size: 12px; font-weight: 700; color: #333d4b; margin-top: 2px; }
+  .block-time { font-size: 12px; font-weight: 700; color: #4b4159; margin-top: 2px; }
   .block-memo { font-size: 12px; color: var(--sub); margin-top: 3px; }
   .block-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 
@@ -345,7 +363,7 @@
     margin-bottom: 10px;
   }
   .sum-box {
-    background: #f8f9fa;
+    background: #faf7fc;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px 6px;
@@ -360,13 +378,13 @@
     align-items: center;
     justify-content: space-between;
     padding: 9px 0;
-    border-bottom: 1px solid #f1f3f5;
+    border-bottom: 1px solid #f4eff9;
     gap: 8px;
   }
   .check-list-item:last-child { border-bottom: none; }
   .check-list-left { display: flex; align-items: center; gap: 10px; flex: 1; font-size: 13px; font-weight: 600; cursor: pointer; }
   .check-list-left.done-text { text-decoration: line-through; color: var(--sub); }
-  .del-x { border: none; background: transparent; color: #adb5bd; font-size: 16px; cursor: pointer; padding: 4px; }
+  .del-x { border: none; background: transparent; color: #c1b6cf; font-size: 16px; cursor: pointer; padding: 4px; }
 
   .add-row { display: flex; gap: 6px; margin-top: 10px; }
   .input-box {
@@ -376,6 +394,7 @@
     padding: 9px 10px;
     font-size: 13px;
     background: #fff;
+    color: var(--text);
     font-family: inherit;
   }
 
@@ -384,14 +403,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #ecfdf5;
-    border: 1px solid #d1fae5;
+    background: #f5f0ff;
+    border: 1px solid #e4d9ff;
     border-radius: 12px;
     padding: 12px 14px;
     margin: 12px 0;
   }
-  .awake-banner-label { font-size: 13px; font-weight: 700; color: #065f46; }
-  .awake-banner-val { font-size: 16px; font-weight: 800; color: #059669; }
+  .awake-banner-label { font-size: 13px; font-weight: 700; color: #5b42b5; }
+  .awake-banner-val { font-size: 16px; font-weight: 800; color: var(--blue); }
   .sleep-cards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -403,8 +422,8 @@
     padding: 12px 6px;
     text-align: center;
   }
-  .sleep-opt.blue { background: #eff6ff; border: 1px solid #dbeafe; }
-  .sleep-opt.green { background: #ecfdf5; border: 1px solid #d1fae5; }
+  .sleep-opt.blue { background: #f5f0ff; border: 1px solid #e6dcff; }
+  .sleep-opt.green { background: #fff0f6; border: 1px solid #fcd9e9; }
   .sleep-opt-lbl { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
   .sleep-opt.blue .sleep-opt-lbl { color: var(--blue); }
   .sleep-opt.green .sleep-opt-lbl { color: var(--green); }
@@ -429,7 +448,7 @@
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background-color: #d1d5db;
+    background-color: #dfd8e8;
     transition: 0.25s;
     border-radius: 999px;
   }
@@ -443,16 +462,16 @@
     background-color: white;
     transition: 0.25s;
     border-radius: 50%;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    box-shadow: 0 1px 3px rgba(40, 34, 51, 0.18);
   }
   .switch input:checked + .slider { background-color: var(--orange); }
-  .switch.green input:checked + .slider { background-color: var(--green); }
+  .switch.green input:checked + .slider { background-color: var(--blue); }
   .switch input:checked + .slider:before { transform: translateX(22px); }
 
   /* Rest Mode Card */
   .rest-card {
-    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
-    border: 1px solid #bbf7d0;
+    background: linear-gradient(180deg, #fff5fa 0%, #ffffff 100%);
+    border: 1px solid #f7d6e6;
   }
   .rest-summary-row {
     display: grid;
@@ -461,14 +480,14 @@
     margin: 10px 0 14px;
   }
   .rest-sum-box {
-    background: #ecfdf5;
-    border: 1px solid #d1fae5;
+    background: #fff0f6;
+    border: 1px solid #fad7e7;
     border-radius: 12px;
     padding: 10px 8px;
     text-align: center;
   }
-  .rest-sum-lbl { font-size: 11px; font-weight: 700; color: #065f46; }
-  .rest-sum-val { font-size: 14px; font-weight: 800; color: #059669; margin-top: 3px; }
+  .rest-sum-lbl { font-size: 11px; font-weight: 700; color: #9e3564; }
+  .rest-sum-val { font-size: 14px; font-weight: 800; color: var(--green); margin-top: 3px; }
 
   /* Chips */
   .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -485,11 +504,11 @@
   }
   .chip.on-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
   .chip.on-green { background: var(--green); color: #fff; border-color: var(--green); }
-  .chip.preset { background: #f8f9fa; color: var(--sub); font-size: 11px; padding: 6px 10px; }
+  .chip.preset { background: #faf7fc; color: var(--sub); font-size: 11px; padding: 6px 10px; }
   .chip.edit-mode {
     background: var(--red-bg);
     color: var(--red);
-    border-color: #fecaca;
+    border-color: #f9cbd5;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -541,7 +560,7 @@
   }
   .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--sub); padding-bottom: 4px; }
   .cal-cell {
-    background: #f8f9fa;
+    background: #fcfafd;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 6px 2px;
@@ -554,13 +573,11 @@
     justify-content: flex-start;
   }
   .cal-cell.selected { border: 2px solid var(--blue); background: var(--blue-bg); }
-  .cal-cell.move-day { background: var(--red-bg); border-color: var(--red); }
   .cal-num { font-size: 12px; font-weight: 800; }
   .cal-tag { font-size: 9px; font-weight: 700; margin-top: 2px; padding: 1px 4px; border-radius: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .t-pt { background: #e0e7ff; color: #3730a3; }
-  .t-wt { background: #fef3c7; color: #92400e; }
-  .t-etc { background: #f3e8ff; color: #6d28d9; }
-  .t-mv { background: var(--red); color: #fff; }
+  .t-pt { background: #efe8ff; color: #5e43b8; }
+  .t-wt { background: #ffeef5; color: #b83b72; }
+  .t-etc { background: #f5e6f8; color: #833899; }
   .t-rest { background: var(--green-bg); color: var(--green); }
   .t-hr { color: var(--blue); font-size: 10px; font-weight: 800; margin-top: 2px; }
 
@@ -573,7 +590,7 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     margin-bottom: 7px;
-    background: #fafbfc;
+    background: #fcfafd;
     gap: 8px;
   }
   .fixed-row.active-edit { border-color: var(--blue); background: var(--blue-bg); }
@@ -582,7 +599,7 @@
     height: 26px;
     min-width: 26px;
     border-radius: 8px;
-    background: #e9ecef;
+    background: #efeaf6;
     color: var(--text);
     display: inline-flex;
     align-items: center;
@@ -604,7 +621,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.45);
+    background: rgba(40, 34, 51, 0.45);
     z-index: 99;
     align-items: center;
     justify-content: center;
@@ -629,6 +646,7 @@
     border-radius: 10px;
     padding: 9px 10px;
     font-size: 13px;
+    color: var(--text);
     font-family: inherit;
   }
   .file-btn-grid {
@@ -642,7 +660,7 @@
     align-items: center;
     justify-content: center;
     border: 1px solid var(--border);
-    background: #f8f9fa;
+    background: #faf7fc;
     color: var(--text);
     padding: 10px;
     border-radius: 10px;
@@ -657,7 +675,7 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    background: #191f28;
+    background: var(--ink);
     color: #fff;
     padding: 10px 18px;
     border-radius: 999px;
@@ -676,7 +694,7 @@
 
 <div class="header">
   <div class="title-wrap">
-    <h1>단단디 작업 트래커</h1>
+    <h1>Moonlit Atelier</h1>
     <div class="save-dot" id="save-status">● 로컬 저장됨</div>
   </div>
   <div class="header-btns">
@@ -693,7 +711,7 @@
   <button class="tab-btn" onclick="switchTab('cal', this)">기록 달력</button>
 </div>
 
-<!-- 1. 진행표 탭 (통합 프로젝트 관리) -->
+<!-- 1. 진행표 탭 -->
 <div id="tab-proj" class="tab-panel active">
   <div id="goals-container"></div>
   <button class="btn-dashed" onclick="openGoalModal(-1)">+ 목표 추가</button>
@@ -747,7 +765,7 @@
     <div class="card-head">
       <div class="card-title">오늘의 타임라인</div>
       <div style="display:flex; align-items:center; gap:5px;">
-        <span class="badge b-purple" id="fixed-info">고정일정 확인</span>
+        <span class="badge b-purple" id="fixed-info">고정일정 없음</span>
         <button class="btn-xs" onclick="openFixedModal()">고정일정</button>
       </div>
     </div>
@@ -774,7 +792,7 @@
   <!-- 휴식 모드 전용 패널 -->
   <div id="rest-mode-panel" class="card rest-card" style="display:none;">
     <div class="card-head">
-      <div class="card-title" style="color:#065f46;">휴식일 타임 &amp; 메모</div>
+      <div class="card-title" style="color:#9e3564;">휴식일 타임 &amp; 메모</div>
       <span class="badge b-green">회복 우선</span>
     </div>
 
@@ -805,7 +823,7 @@
     <div style="margin-bottom:14px;">
       <div class="card-head" style="margin-bottom:2px;">
         <div>
-          <div style="font-size:13px; font-weight:800; color:#065f46;">오늘의 회복 체크</div>
+          <div style="font-size:13px; font-weight:800; color:#9e3564;">오늘의 회복 체크</div>
           <div style="font-size:11px; color:var(--sub); margin-top:2px;">잘 쉬고 있는 나를 가볍게 기록해 보세요</div>
         </div>
         <div style="display:flex; gap:5px;">
@@ -818,8 +836,8 @@
     </div>
 
     <div>
-      <div style="font-size:13px; font-weight:800; color:#065f46; margin-bottom:6px;">오늘의 간단한 일정 및 휴식 메모</div>
-      <textarea id="rest-memo-input" class="input-box" style="width:100%; height:84px; background:#fff;" placeholder="예: 병원 다녀오기, 낮잠 1시간, 따뜻한 죽 먹기 등 가볍게 메모" oninput="saveRestMemo()"></textarea>
+      <div style="font-size:13px; font-weight:800; color:#9e3564; margin-bottom:6px;">오늘의 간단한 일정 및 휴식 메모</div>
+      <textarea id="rest-memo-input" class="input-box" style="width:100%; height:84px; background:#fff;" placeholder="예: 병원 다녀오기, 낮잠 1시간, 따뜻한 식사 챙기기 등 가볍게 메모" oninput="saveRestMemo()"></textarea>
     </div>
   </div>
 </div>
@@ -870,15 +888,15 @@
     </div>
   </div>
 
-  <!-- 회복 모드 토글 -->
+  <!-- 회복 모드 토글 (핑크 무드) -->
   <div class="card">
     <div class="toggle-card">
       <div style="flex:1;">
         <div class="card-head-left">
-          <span class="card-title" id="rec-mode-title">배탈·위장 회복 모드</span>
+          <span class="card-title" id="rec-mode-title">컨디션 회복 모드</span>
           <button class="btn-xs" onclick="openRecModal()">편집</button>
         </div>
-        <div class="card-sub" id="rec-mode-desc">위장 회복을 최우선으로 두고 복용 기록을 관리합니다</div>
+        <div class="card-sub" id="rec-mode-desc">무리하지 않고 컨디션 회복을 최우선으로 관리합니다</div>
       </div>
       <label class="switch">
         <input type="checkbox" id="rec-mode-toggle" onchange="toggleRecMode()">
@@ -902,7 +920,7 @@
     <div class="edit-hint" id="supp-edit-hint">삭제할 영양제의 × 버튼을 눌러 목록에서 뺄 수 있어요</div>
     <div class="chip-wrap" id="supp-chips"></div>
 
-    <div style="margin-top:18px; padding-top:14px; border-top:1px solid #f1f3f5;">
+    <div style="margin-top:18px; padding-top:14px; border-top:1px solid #f4eff9;">
       <div class="card-title">오늘 먹은 ADHD 약</div>
       <div class="card-sub">하나만 선택하세요</div>
       <div class="chip-wrap" id="adhd-chips"></div>
@@ -912,11 +930,11 @@
   <!-- 컨디션 메모 -->
   <div class="card">
     <div class="card-title" style="margin-bottom:8px;">오늘의 컨디션 메모</div>
-    <textarea id="health-memo" class="input-box" style="width:100%; height:76px;" placeholder="수면 상태, 구내염/위장/생리통 상태, 작업 소감 기록" oninput="saveHealthMemo()"></textarea>
+    <textarea id="health-memo" class="input-box" style="width:100%; height:76px;" placeholder="수면 상태, 컨디션 변화, 오늘의 작업 소감 기록" oninput="saveHealthMemo()"></textarea>
   </div>
 </div>
 
-<!-- 4. 기록 달력 탭 (평생 달력 + 고정일정 설정) -->
+<!-- 4. 기록 달력 탭 -->
 <div id="tab-cal" class="tab-panel">
   <div class="card">
     <div class="cal-nav">
@@ -927,7 +945,7 @@
       </div>
       <div style="display:flex; gap:5px;">
         <button class="btn-xs" onclick="jumpToToday()">오늘</button>
-        <button class="btn-xs" style="background:var(--blue-bg); color:var(--blue); border-color:#bfdbfe;" onclick="openFixedModal()">고정일정 설정</button>
+        <button class="btn-xs" style="background:var(--blue-bg); color:var(--blue); border-color:#dfd4fb;" onclick="openFixedModal()">고정일정 설정</button>
       </div>
     </div>
     <div class="cal-grid" id="cal-grid"></div>
@@ -944,12 +962,12 @@
       <label>목표 유형</label>
       <select id="g-type" onchange="toggleGoalFields()">
         <option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option>
-        <option value="checklist">체크리스트형 (예: 이사 준비, 피드백)</option>
+        <option value="checklist">체크리스트형 (예: 일정 준비, 피드백)</option>
       </select>
     </div>
     <div class="field">
       <label>목표 제목</label>
-      <input type="text" id="g-title" placeholder="예: SF 소설 집필">
+      <input type="text" id="g-title" placeholder="예: 새 프로젝트 집필">
     </div>
     <div id="g-progress-fields">
       <div class="time-grid">
@@ -968,7 +986,7 @@
       </div>
       <div class="field">
         <label>부제 / 설명 (선택)</label>
-        <input type="text" id="g-subtitle" placeholder="예: 200자 원고지 기준 (한글 A4 10pt 약 8~10장)">
+        <input type="text" id="g-subtitle" placeholder="예: 분량 기준이나 간단한 메모">
       </div>
     </div>
     <div id="g-checklist-fields" style="display:none;">
@@ -978,7 +996,7 @@
       </div>
       <div class="field">
         <label>배지 문구 (D-Day 미입력 시 표시)</label>
-        <input type="text" id="g-badge-text" placeholder="예: 11월 16/16장 완료">
+        <input type="text" id="g-badge-text" placeholder="예: 진행 중, 피드백 대기">
       </div>
     </div>
     <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
@@ -995,13 +1013,13 @@
     <h3 id="modal-title">블록 추가</h3>
     <div class="field">
       <label>블록 이름</label>
-      <input type="text" id="m-name" placeholder="예: SF 소설 1차 집필">
+      <input type="text" id="m-name" placeholder="예: 1차 집중 작업">
     </div>
     <div class="field">
       <label>구분</label>
       <select id="m-type">
         <option value="work">집중작업</option>
-        <option value="fixed">고정일정 (PT/수업/이사)</option>
+        <option value="fixed">고정일정</option>
         <option value="rest">휴식</option>
         <option value="prep">준비·마무리</option>
       </select>
@@ -1033,7 +1051,7 @@
   <div class="modal">
     <h3>요일별 고정 일정 설정</h3>
     <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
-      매주 반복되는 수업이나 운동 일정을 자유롭게 바꿀 수 있어요. 달력 표시와 자동 세팅에 바로 반영됩니다.
+      매주 반복되는 수업이나 운동 일정을 자유롭게 등록해 두세요. 달력 표시와 자동 세팅에 바로 반영됩니다.
     </div>
     <div id="fixed-days-list"></div>
 
@@ -1042,20 +1060,20 @@
       <div class="time-grid">
         <div class="field">
           <label>달력 짧은 표시 (2~3자)</label>
-          <input type="text" id="fx-short" placeholder="예: PT, 웹툰">
+          <input type="text" id="fx-short" placeholder="예: PT, 수업">
         </div>
         <div class="field">
           <label>배지 색상</label>
           <select id="fx-color">
-            <option value="t-pt">파랑 (운동/PT)</option>
-            <option value="t-wt">노랑 (수업/강의)</option>
-            <option value="t-etc">보라 (기타 일정)</option>
+            <option value="t-pt">라벤더 (운동/고정)</option>
+            <option value="t-wt">로즈 핑크 (수업/강의)</option>
+            <option value="t-etc">모브 라일락 (기타)</option>
           </select>
         </div>
       </div>
       <div class="field">
         <label>일정 이름</label>
-        <input type="text" id="fx-name" placeholder="예: PT 수업 이동 및 운동">
+        <input type="text" id="fx-name" placeholder="예: 오후 운동 및 이동">
       </div>
       <div class="time-grid">
         <div class="field">
@@ -1069,7 +1087,7 @@
       </div>
       <div class="field">
         <label>메모 (선택)</label>
-        <input type="text" id="fx-memo" placeholder="예: 오후 5시 PT 수업">
+        <input type="text" id="fx-memo" placeholder="세부 메모">
       </div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button class="btn-sm" style="color:var(--red);" onclick="clearFixedDay()">이 요일 비우기</button>
@@ -1094,12 +1112,12 @@
         <button class="chip preset" onclick="applyRecPreset('배탈·위장 회복 모드', '위장 회복을 최우선으로 두고 복용 기록을 관리합니다')">배탈·위장 회복</button>
         <button class="chip preset" onclick="applyRecPreset('생리통·컨디션 저하 모드', '무리하지 않고 통증 완화와 충분한 휴식을 우선합니다')">생리통·컨디션 저하</button>
         <button class="chip preset" onclick="applyRecPreset('감기·구내염 집중 케어', '수분 섭취와 비타민 보충, 수면 확보에 집중합니다')">감기·구내염 케어</button>
-        <button class="chip preset" onclick="applyRecPreset('일반 컨디션 모드', '오늘의 영양제와 컨디션을 꾸준히 기록합니다')">일반 컨디션</button>
+        <button class="chip preset" onclick="applyRecPreset('컨디션 회복 모드', '무리하지 않고 컨디션 회복을 최우선으로 관리합니다')">일반 회복 모드</button>
       </div>
     </div>
     <div class="field">
       <label>모드 제목</label>
-      <input type="text" id="r-title" placeholder="예: 생리통·컨디션 저하 모드">
+      <input type="text" id="r-title" placeholder="예: 컨디션 회복 모드">
     </div>
     <div class="field">
       <label>설명 문구</label>
@@ -1107,7 +1125,7 @@
     </div>
     <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
       <button class="btn-sm" onclick="closeModal('rec-modal')">취소</button>
-      <button class="btn-sm" style="background:var(--blue); color:#fff; border-color:var(--blue);" onclick="saveRecModeText()">저장</button>
+      <button class="btn-sm" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="saveRecModeText()">저장</button>
     </div>
   </div>
 </div>
@@ -1135,7 +1153,7 @@
     </div>
     <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
       <button class="btn-sm" onclick="closeModal('rest-modal')">취소</button>
-      <button class="btn-sm" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="saveRestModeText()">저장</button>
+      <button class="btn-sm" style="background:var(--blue); color:#fff; border-color:var(--blue);" onclick="saveRestModeText()">저장</button>
     </div>
   </div>
 </div>
@@ -1175,7 +1193,7 @@
   <div class="modal">
     <h3>데이터 백업 / 복원</h3>
     <div class="file-btn-grid">
-      <button class="btn-sm" style="background:var(--blue-bg); color:var(--blue); border-color:#bfdbfe; padding:10px;" onclick="downloadBackupFile()">파일로 저장 (.json)</button>
+      <button class="btn-sm" style="background:var(--blue-bg); color:var(--blue); border-color:#dfd4fb; padding:10px;" onclick="downloadBackupFile()">파일로 저장 (.json)</button>
       <label class="file-label-btn">
         파일에서 불러오기
         <input type="file" id="backup-file-input" accept=".json" style="display:none;" onchange="importBackupFile(event)">
@@ -1196,23 +1214,14 @@
 <div class="toast" id="toast">저장되었습니다</div>
 
 <script>
-const STORAGE_KEY = 'dandandi_work_tracker_v3';
-const LEGACY_KEY = 'dandandi_dec2026_tracker_v2';
+const STORAGE_KEY = 'moonlit_atelier_tracker_v1';
 const DOW = ['일','월','화','수','목','금','토'];
 const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const DEFAULT_SUPPS = ['비타민 D3', '아스타잔틴', 'L-테아닌', '비타민 C', 'L-티로신', '마그네슘', '멜라토닌', '유산균'];
 const DEFAULT_REST_CHECKS = ['따뜻한 식사', '수분 충분히 섭취', '낮잠·눈 휴식', '가벼운 스트레칭', '약·영양제 챙기기'];
 const ADHD_LIST = ['메디키넷', '콘서타', '페니드', '없음/휴약'];
 
-const DEFAULT_WEEKLY_FIXED = {
-  0: null,
-  1: { short: 'PT', name: 'PT 수업 이동 및 운동', start: '16:30', end: '18:30', memo: '오후 5시 PT 수업', color: 't-pt' },
-  2: null,
-  3: { short: 'PT', name: 'PT 수업 이동 및 운동', start: '16:30', end: '18:30', memo: '오후 5시 PT 수업', color: 't-pt' },
-  4: { short: '웹툰', name: '웹툰 수업', start: '13:00', end: '16:00', memo: '오후 1시 목요 웹툰 수업', color: 't-wt' },
-  5: null,
-  6: null
-};
+const EMPTY_WEEKLY_FIXED = { 0: null, 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
 
 function getTodayDateStr() {
   const now = new Date();
@@ -1226,71 +1235,12 @@ let state = {
   currentDate: getTodayDateStr(),
   viewYear: new Date().getFullYear(),
   viewMonth: new Date().getMonth() + 1,
-  lastSaved: '오후 8:41',
+  lastSaved: '',
   suppList: [...DEFAULT_SUPPS],
   restCheckList: [...DEFAULT_REST_CHECKS],
-  weeklyFixed: JSON.parse(JSON.stringify(DEFAULT_WEEKLY_FIXED)),
-  goals: [
-    {
-      id: 'g1',
-      type: 'progress',
-      title: 'SF 소설 집필',
-      current: 0,
-      target: 80,
-      unit: '매',
-      subtitle: '200자 원고지 기준 (한글 A4 10pt 약 8~10장)'
-    },
-    {
-      id: 'g2',
-      type: 'checklist',
-      title: '12월 15일 이사 & 작업실 세팅',
-      targetDate: '2026-12-15',
-      badgeText: '',
-      items: [
-        { text: '작업실(침대 없는 방) 책상·책장 배치 구상', done: false },
-        { text: '이사업체 및 잔금·공과금 최종 확인', done: false },
-        { text: '작업 장비(노트북·신티크·케이블) 안전 포장', done: false }
-      ]
-    },
-    {
-      id: 'g3',
-      type: 'checklist',
-      title: '그림책 피드백 수시 작업',
-      targetDate: '',
-      badgeText: '11월 16/16장 완료',
-      items: [
-        { text: '출판사 1차 스케치 피드백 대기 중', done: false }
-      ]
-    }
-  ],
-  days: {
-    '2026-12-01': {
-      wake: '17:30',
-      start: '18:00',
-      sleepPrep: '22:00',
-      blocks: [
-        { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: '컨디션 체크', done: false },
-        { name: '1차 집중 (SF 소설 집필)', type: 'work', start: '13:30', end: '16:30', memo: '원고 집필', done: false },
-        { name: '휴식 및 식사', type: 'rest', start: '16:30', end: '18:00', memo: '산책·스트레칭', done: false },
-        { name: '2차 집중 (SF 소설 / 그림책)', type: 'work', start: '18:00', end: '21:00', memo: '원고 보완', done: false }
-      ],
-      restMode: {
-        active: true,
-        title: '완전 휴식 모드',
-        desc: '작업 블록을 숨기고 기상·수면 시간과 간단한 메모만 기록합니다',
-        memo: '오전 5시 15분에 잠들어서, 오전 9시 35분에 광고전화로 1차 깸. 못자다가 1시 10분쯤 다시 잠들어서 오후 5시 30분에 다시 깸. 그림책 편집담당자님과 카톡으로 소통하고, 웹툰 투고 회신 메일 확인함. 이후 휴식.',
-        checks: []
-      },
-      recMode: {
-        active: true,
-        title: '배탈·위장 회복 모드',
-        desc: '위장 회복을 최우선으로 두고 복용 기록을 관리합니다'
-      },
-      supps: [],
-      adhd: '없음/휴약',
-      memo: ''
-    }
-  }
+  weeklyFixed: JSON.parse(JSON.stringify(EMPTY_WEEKLY_FIXED)),
+  goals: [],
+  days: {}
 };
 
 let editBlockIdx = -1;
@@ -1323,8 +1273,10 @@ function normalizeState() {
   if (!Array.isArray(state.suppList)) state.suppList = [...DEFAULT_SUPPS];
   if (!Array.isArray(state.restCheckList)) state.restCheckList = [...DEFAULT_REST_CHECKS];
   if (!state.weeklyFixed || typeof state.weeklyFixed !== 'object') {
-    state.weeklyFixed = JSON.parse(JSON.stringify(DEFAULT_WEEKLY_FIXED));
+    state.weeklyFixed = JSON.parse(JSON.stringify(EMPTY_WEEKLY_FIXED));
   }
+  if (!Array.isArray(state.goals)) state.goals = [];
+  if (!state.days || typeof state.days !== 'object') state.days = {};
   if (!state.currentDate || !/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate)) {
     state.currentDate = getTodayDateStr();
   }
@@ -1333,12 +1285,10 @@ function normalizeState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      const savedDays = parsed.days || {};
       state = Object.assign(state, parsed);
-      state.days = Object.assign({}, state.days, savedDays);
     }
   } catch (e) {}
   normalizeState();
@@ -1363,22 +1313,15 @@ function getDow(dateStr) {
 }
 
 function getFixedLabel(dateStr) {
-  if (dateStr === '2026-12-15') return '이사 당일';
   const dow = getDow(dateStr);
   const f = state.weeklyFixed[dow];
   if (f && f.name) {
     return `${fmtAmp(f.start)} ${f.short || f.name}`;
   }
-  return '고정일정 없음 (집필 집중)';
+  return '고정일정 없음';
 }
 
 function createDefaultBlocks(dateStr) {
-  if (dateStr === '2026-12-15') {
-    return [
-      { name: '이사 진행 및 짐 정리', type: 'fixed', start: '09:00', end: '16:00', memo: '새 집 이동 및 가구 배치', done: false },
-      { name: '작업실 기본 세팅 & 휴식', type: 'prep', start: '16:00', end: '19:00', memo: '무리하지 않고 컨디션 조절', done: false }
-    ];
-  }
   const dow = getDow(dateStr);
   const f = state.weeklyFixed[dow];
   if (f && f.name) {
@@ -1388,7 +1331,7 @@ function createDefaultBlocks(dateStr) {
       return [
         { name: `기상 및 ${f.short || '일정'} 준비`, type: 'prep', start: fromMin(startMin - 120), end: fromMin(startMin - 30), memo: '식사 및 이동', done: false },
         { name: f.name, type: 'fixed', start: f.start, end: f.end, memo: f.memo || '', done: false },
-        { name: '귀가 및 휴식', type: 'rest', start: f.end, end: fromMin(endMin + 120), memo: '저녁 식사 및 회복', done: false },
+        { name: '귀가 및 휴식', type: 'rest', start: f.end, end: fromMin(endMin + 120), memo: '식사 및 회복', done: false },
         { name: '집중 작업', type: 'work', start: fromMin(endMin + 120), end: fromMin(endMin + 300), memo: '메인 프로젝트 집중', done: false }
       ];
     } else {
@@ -1398,7 +1341,7 @@ function createDefaultBlocks(dateStr) {
         { name: '1차 집중 작업', type: 'work', start: '13:30', end: work1End, memo: '메인 프로젝트 집중', done: false },
         { name: f.name, type: 'fixed', start: f.start, end: f.end, memo: f.memo || '', done: false },
         { name: '식사 및 휴식', type: 'rest', start: f.end, end: fromMin(endMin + 90), memo: '충분한 휴식', done: false },
-        { name: '2차 집중 작업', type: 'work', start: fromMin(endMin + 90), end: fromMin(endMin + 240), memo: '원고 및 피드백 정리', done: false }
+        { name: '2차 집중 작업', type: 'work', start: fromMin(endMin + 90), end: fromMin(endMin + 240), memo: '작업 정리 및 마무리', done: false }
       ];
     }
   }
@@ -1425,11 +1368,11 @@ function ensureDay(dateStr) {
         checks: []
       },
       recMode: {
-        active: true,
-        title: '배탈·위장 회복 모드',
-        desc: '위장 회복을 최우선으로 두고 복용 기록을 관리합니다'
+        active: false,
+        title: '컨디션 회복 모드',
+        desc: '무리하지 않고 컨디션 회복을 최우선으로 관리합니다'
       },
-      supps: ['비타민 D3', '아스타잔틴'],
+      supps: [],
       adhd: '없음/휴약',
       memo: ''
     };
@@ -1449,9 +1392,9 @@ function ensureDay(dateStr) {
     }
     if (!d.recMode) {
       d.recMode = {
-        active: true,
-        title: '배탈·위장 회복 모드',
-        desc: '위장 회복을 최우선으로 두고 복용 기록을 관리합니다'
+        active: false,
+        title: '컨디션 회복 모드',
+        desc: '무리하지 않고 컨디션 회복을 최우선으로 관리합니다'
       };
     }
   }
@@ -1503,7 +1446,7 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2000);
 }
 
-/* ==================== 1. 진행표 (통합 목표 관리) ==================== */
+/* ==================== 1. 진행표 ==================== */
 function calcDDay(targetDateStr) {
   if (!targetDateStr) return '';
   const cur = new Date(state.currentDate + 'T00:00:00');
@@ -1516,6 +1459,16 @@ function calcDDay(targetDateStr) {
 
 function renderProj() {
   const container = document.getElementById('goals-container');
+  if (state.goals.length === 0) {
+    container.innerHTML = `
+      <div class="card empty-card">
+        <div class="empty-title">나만의 작업실을 채워보세요</div>
+        <div>아래 '+ 목표 추가' 버튼을 눌러 진행 중인 프로젝트나<br>체크리스트를 자유롭게 추가할 수 있어요.</div>
+      </div>
+    `;
+    return;
+  }
+
   container.innerHTML = state.goals.map((g, idx) => {
     if (g.type === 'progress') {
       const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
@@ -1692,8 +1645,8 @@ function openGoalModal(idx) {
     document.getElementById('g-type').value = 'progress';
     document.getElementById('g-title').value = '';
     document.getElementById('g-current').value = 0;
-    document.getElementById('g-target').value = 10;
-    document.getElementById('g-unit').value = '회';
+    document.getElementById('g-target').value = 80;
+    document.getElementById('g-unit').value = '매';
     document.getElementById('g-subtitle').value = '';
     document.getElementById('g-target-date').value = '';
     document.getElementById('g-badge-text').value = '';
@@ -2181,13 +2134,10 @@ function renderCal() {
     const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const dow = getDow(ds);
     const isSel = ds === state.currentDate;
-    const isMove = ds === '2026-12-15';
     const f = state.weeklyFixed[dow];
 
     let tag = '';
-    if (isMove) {
-      tag = '<div class="cal-tag t-mv">이사</div>';
-    } else if (f && (f.short || f.name)) {
+    if (f && (f.short || f.name)) {
       const cls = f.color || 't-pt';
       tag = `<div class="cal-tag ${cls}">${f.short || f.name.slice(0, 3)}</div>`;
     }
@@ -2202,7 +2152,7 @@ function renderCal() {
         if (wm > 0) hrHtml = `<div class="t-hr">${(wm/60).toFixed(1)}h</div>`;
       }
     }
-    html += `<div class="cal-cell ${isSel ? 'selected' : ''} ${isMove ? 'move-day' : ''}" onclick="selectCalDate('${ds}')">
+    html += `<div class="cal-cell ${isSel ? 'selected' : ''}" onclick="selectCalDate('${ds}')">
       <div class="cal-num">${d}</div>${tag}${hrHtml}
     </div>`;
   }
@@ -2350,16 +2300,18 @@ function copyBriefing() {
   const awakeMins = diffMin(day.wake || '12:00', prep);
   const isRest = !!(day.restMode && day.restMode.active);
 
-  const goalLines = state.goals.map(g => {
-    if (g.type === 'progress') {
-      const pct = g.target > 0 ? Math.round((g.current / g.target) * 100) : 0;
-      return `- ${g.title}: ${g.current}/${g.target}${g.unit || ''} (${pct}%)`;
-    } else {
-      const doneCnt = (g.items || []).filter(i => i.done).length;
-      const totCnt = (g.items || []).length;
-      return `- ${g.title}: ${doneCnt}/${totCnt} 완료`;
-    }
-  });
+  const goalLines = state.goals.length > 0
+    ? state.goals.map(g => {
+        if (g.type === 'progress') {
+          const pct = g.target > 0 ? Math.round((g.current / g.target) * 100) : 0;
+          return `- ${g.title}: ${g.current}/${g.target}${g.unit || ''} (${pct}%)`;
+        } else {
+          const doneCnt = (g.items || []).filter(i => i.done).length;
+          const totCnt = (g.items || []).length;
+          return `- ${g.title}: ${doneCnt}/${totCnt} 완료`;
+        }
+      })
+    : ['- 등록된 목표 없음'];
 
   const todayLines = isRest
     ? [
@@ -2379,7 +2331,7 @@ function copyBriefing() {
       ];
 
   const lines = [
-    `[작업 트래커 현황 브리핑]`,
+    `[Moonlit Atelier 현황 브리핑]`,
     `1) 진행표 목표:`,
     ...goalLines,
     ...todayLines,
@@ -2423,7 +2375,7 @@ function downloadBackupFile() {
   const a = document.createElement('a');
   const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   a.href = url;
-  a.download = `work_tracker_backup_${stamp}.json`;
+  a.download = `moonlit_atelier_backup_${stamp}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
