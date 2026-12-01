@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>단단디 작업 트래커</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #191f28;
+    --sub: #6b7684;
+    --border: #e5e8eb;
+    --blue: #3182f6;
+    --blue-bg: #e8f3ff;
+    --green: #00b050;
+    --green-bg: #e6f7ed;
+    --purple: #7c3aed;
+    --purple-bg: #f3e8ff;
+    --orange: #f59e0b;
+    --orange-bg: #fef3c7;
+    --red: #f04452;
+    --red-bg: #ffeeee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Inter", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 14px 14px 80px;
+    line-height: 1.45;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .title-wrap h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+  .save-dot { font-size: 11px; color: var(--green); font-weight: 700; margin-top: 2px; }
+  .header-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+  .btn-top {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-top:active { opacity: 0.75; }
+  .btn-save { background: var(--blue); color: #fff; }
+  .btn-dark { background: #191f28; color: #fff; }
+  .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #e9ecef;
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    gap: 4px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 9px 4px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sub);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    border: 1px solid var(--border);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .card-head-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card-title { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+  .card-sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
+
+  /* Goal Drag & Drop */
+  .goal-card {
+    position: relative;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 28px;
+    margin-left: -6px;
+    margin-right: -2px;
+    border-radius: 8px;
+    color: #adb5bd;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .drag-handle:hover { background: #f1f3f5; color: var(--sub); }
+  .drag-handle:active { cursor: grabbing; background: var(--blue-bg); color: var(--blue); }
+  .goal-card.dragging {
+    opacity: 0.72;
+    transform: scale(0.99);
+    border-color: var(--blue);
+    box-shadow: 0 10px 24px rgba(49, 130, 246, 0.18);
+    z-index: 10;
+  }
+  .goal-card.drop-above::before,
+  .goal-card.drop-below::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 4px;
+    background: var(--blue);
+    border-radius: 999px;
+    box-shadow: 0 0 8px rgba(49, 130, 246, 0.45);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .goal-card.drop-above::before { top: -8px; }
+  .goal-card.drop-below::after { bottom: -8px; }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-blue { background: var(--blue-bg); color: var(--blue); }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-purple { background: var(--purple-bg); color: var(--purple); }
+  .b-orange { background: var(--orange-bg); color: #b45309; }
+  .b-red { background: var(--red-bg); color: var(--red); }
+
+  /* Progress & Buttons */
+  .progress-bar {
+    height: 10px;
+    background: #edf1f5;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    border-radius: 999px;
+    transition: width 0.25s;
+  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-xs {
+    border: 1px solid var(--border);
+    background: #f8f9fa;
+    color: var(--sub);
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%;
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .btn-green {
+    width: 100%;
+    border: none;
+    background: var(--green);
+    color: #fff;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .btn-dark-full {
+    width: 100%;
+    border: none;
+    background: #191f28;
+    color: #fff;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .btn-dashed {
+    width: 100%;
+    border: 1.5px dashed #b0c4de;
+    background: #f8fbff;
+    color: var(--blue);
+    padding: 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  /* Date & Time */
+  .date-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 6px;
+  }
+  .date-pill {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--blue);
+    background: var(--blue-bg);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .time-box {
+    background: #f8f9fa;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .time-box label { display: block; font-size: 11px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+  .time-box input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: inherit;
+  }
+  .time-readonly {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    padding-top: 2px;
+  }
+
+  /* Timeline Blocks */
+  .block-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .block-item.done { background: #fafbfc; opacity: 0.85; }
+  .block-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .block-left { display: flex; gap: 10px; align-items: flex-start; flex: 1; }
+  .check-circle {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    margin-top: 2px;
+  }
+  .check-circle.checked { background: var(--green); border-color: var(--green); }
+  .block-name { font-size: 14px; font-weight: 800; }
+  .block-item.done .block-name { text-decoration: line-through; color: var(--sub); }
+  .block-time { font-size: 12px; font-weight: 700; color: #333d4b; margin-top: 2px; }
+  .block-memo { font-size: 12px; color: var(--sub); margin-top: 3px; }
+  .block-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+  }
+  .sum-box {
+    background: #f8f9fa;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .sum-label { font-size: 11px; color: var(--sub); font-weight: 600; }
+  .sum-val { font-size: 14px; font-weight: 800; color: var(--blue); margin-top: 4px; }
+
+  /* Checklist */
+  .check-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #f1f3f5;
+    gap: 8px;
+  }
+  .check-list-item:last-child { border-bottom: none; }
+  .check-list-left { display: flex; align-items: center; gap: 10px; flex: 1; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .check-list-left.done-text { text-decoration: line-through; color: var(--sub); }
+  .del-x { border: none; background: transparent; color: #adb5bd; font-size: 16px; cursor: pointer; padding: 4px; }
+
+  .add-row { display: flex; gap: 6px; margin-top: 10px; }
+  .input-box {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 13px;
+    background: #fff;
+    font-family: inherit;
+  }
+
+  /* Sleep Calculator */
+  .awake-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ecfdf5;
+    border: 1px solid #d1fae5;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 12px 0;
+  }
+  .awake-banner-label { font-size: 13px; font-weight: 700; color: #065f46; }
+  .awake-banner-val { font-size: 16px; font-weight: 800; color: #059669; }
+  .sleep-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .sleep-opt {
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+  .sleep-opt.blue { background: #eff6ff; border: 1px solid #dbeafe; }
+  .sleep-opt.green { background: #ecfdf5; border: 1px solid #d1fae5; }
+  .sleep-opt-lbl { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .sleep-opt.blue .sleep-opt-lbl { color: var(--blue); }
+  .sleep-opt.green .sleep-opt-lbl { color: var(--green); }
+  .sleep-opt-time { font-size: 14px; font-weight: 800; color: var(--text); }
+
+  /* Recovery Toggle Card */
+  .toggle-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+    min-width: 50px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #d1d5db;
+    transition: 0.25s;
+    border-radius: 999px;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.25s;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .switch input:checked + .slider { background-color: var(--orange); }
+  .switch.green input:checked + .slider { background-color: var(--green); }
+  .switch input:checked + .slider:before { transform: translateX(22px); }
+
+  /* Rest Mode Card */
+  .rest-card {
+    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+    border: 1px solid #bbf7d0;
+  }
+  .rest-summary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .rest-sum-box {
+    background: #ecfdf5;
+    border: 1px solid #d1fae5;
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .rest-sum-lbl { font-size: 11px; font-weight: 700; color: #065f46; }
+  .rest-sum-val { font-size: 14px; font-weight: 800; color: #059669; margin-top: 3px; }
+
+  /* Chips */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip.on-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .chip.on-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .chip.preset { background: #f8f9fa; color: var(--sub); font-size: 11px; padding: 6px 10px; }
+  .chip.edit-mode {
+    background: var(--red-bg);
+    color: var(--red);
+    border-color: #fecaca;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 800;
+  }
+  .btn-xs.active-edit {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+  .edit-hint {
+    display: none;
+    font-size: 11px;
+    color: var(--red);
+    background: var(--red-bg);
+    padding: 7px 10px;
+    border-radius: 10px;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+  .edit-hint.show { display: block; }
+
+  /* Calendar */
+  .cal-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .cal-nav-left { display: flex; align-items: center; gap: 6px; }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--sub); padding-bottom: 4px; }
+  .cal-cell {
+    background: #f8f9fa;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 2px;
+    min-height: 54px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .cal-cell.selected { border: 2px solid var(--blue); background: var(--blue-bg); }
+  .cal-cell.move-day { background: var(--red-bg); border-color: var(--red); }
+  .cal-num { font-size: 12px; font-weight: 800; }
+  .cal-tag { font-size: 9px; font-weight: 700; margin-top: 2px; padding: 1px 4px; border-radius: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t-pt { background: #e0e7ff; color: #3730a3; }
+  .t-wt { background: #fef3c7; color: #92400e; }
+  .t-etc { background: #f3e8ff; color: #6d28d9; }
+  .t-mv { background: var(--red); color: #fff; }
+  .t-rest { background: var(--green-bg); color: var(--green); }
+  .t-hr { color: var(--blue); font-size: 10px; font-weight: 800; margin-top: 2px; }
+
+  /* Weekly Fixed List */
+  .fixed-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 7px;
+    background: #fafbfc;
+    gap: 8px;
+  }
+  .fixed-row.active-edit { border-color: var(--blue); background: var(--blue-bg); }
+  .fixed-dow-badge {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 8px;
+    background: #e9ecef;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .fixed-row-info { flex: 1; font-size: 12px; }
+  .fixed-row-name { font-weight: 800; color: var(--text); }
+  .fixed-row-sub { font-size: 11px; color: var(--sub); margin-top: 1px; }
+  .fixed-editor-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Modals */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 99;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 18px;
+    padding: 18px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .file-btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .file-label-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background: #f8f9fa;
+    color: var(--text);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #191f28;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 120;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title-wrap">
+    <h1>단단디 작업 트래커</h1>
+    <div class="save-dot" id="save-status">● 로컬 저장됨</div>
+  </div>
+  <div class="header-btns">
+    <button class="btn-top btn-save" onclick="manualSave()">저장하기</button>
+    <button class="btn-top btn-dark" onclick="copyBriefing()">브리핑 복사</button>
+    <button class="btn-top btn-light" onclick="openBackup()">백업/복원</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('proj', this)">진행표</button>
+  <button class="tab-btn" onclick="switchTab('today', this)">일어났어</button>
+  <button class="tab-btn" onclick="switchTab('health', this)">잘거야</button>
+  <button class="tab-btn" onclick="switchTab('cal', this)">기록 달력</button>
+</div>
+
+<!-- 1. 진행표 탭 (통합 프로젝트 관리) -->
+<div id="tab-proj" class="tab-panel active">
+  <div id="goals-container"></div>
+  <button class="btn-dashed" onclick="openGoalModal(-1)">+ 목표 추가</button>
+</div>
+
+<!-- 2. 일어났어 탭 -->
+<div id="tab-today" class="tab-panel">
+  <div class="card">
+    <div class="date-nav" style="margin-bottom:0;">
+      <button class="btn-sm" onclick="moveDate(-1)">&lt; 이전날</button>
+      <div class="date-pill" id="cur-date-label">2026-12-01 (화)</div>
+      <button class="btn-sm" onclick="moveDate(1)">다음날 &gt;</button>
+    </div>
+  </div>
+
+  <!-- 휴식 모드 토글 카드 -->
+  <div class="card">
+    <div class="toggle-card">
+      <div style="flex:1;">
+        <div class="card-head-left">
+          <span class="card-title" id="rest-mode-title">완전 휴식 모드</span>
+          <button class="btn-xs" onclick="openRestModal()">편집</button>
+        </div>
+        <div class="card-sub" id="rest-mode-desc">작업 블록을 숨기고 기상·수면 시간과 간단한 메모만 기록합니다</div>
+      </div>
+      <label class="switch green">
+        <input type="checkbox" id="rest-mode-toggle" onchange="toggleRestMode()">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- 기본 작업 모드 영역 -->
+  <div id="work-mode-controls" class="card">
+    <button class="btn-primary" onclick="setWakeNow()">지금 일어났어 (현재 시각 기상 기록)</button>
+    <button class="btn-green" onclick="applyDayTemplate()">오늘 요일 고정일정 자동 세팅</button>
+
+    <div class="time-grid" style="margin-bottom:0;">
+      <div class="time-box">
+        <label>실제 기상 시각</label>
+        <input type="time" id="wake-input" onchange="updateDayTimes()">
+      </div>
+      <div class="time-box">
+        <label>작업 시작 시각</label>
+        <input type="time" id="start-input" onchange="updateDayTimes()">
+      </div>
+    </div>
+  </div>
+
+  <div id="work-mode-timeline" class="card">
+    <div class="card-head">
+      <div class="card-title">오늘의 타임라인</div>
+      <div style="display:flex; align-items:center; gap:5px;">
+        <span class="badge b-purple" id="fixed-info">고정일정 확인</span>
+        <button class="btn-xs" onclick="openFixedModal()">고정일정</button>
+      </div>
+    </div>
+    <div id="blocks-wrap"></div>
+
+    <div class="summary-grid">
+      <div class="sum-box">
+        <div class="sum-label">순수 실작업</div>
+        <div class="sum-val" id="sum-work">0시간</div>
+      </div>
+      <div class="sum-box">
+        <div class="sum-label">총 각성 시간</div>
+        <div class="sum-val" id="sum-awake" style="color:var(--green);">0시간</div>
+      </div>
+      <div class="sum-box">
+        <div class="sum-label">종료 예상</div>
+        <div class="sum-val" id="sum-end" style="color:var(--text);">-</div>
+      </div>
+    </div>
+
+    <button class="btn-dashed" onclick="openBlockModal(-1)">+ 블록 직접 추가</button>
+  </div>
+
+  <!-- 휴식 모드 전용 패널 -->
+  <div id="rest-mode-panel" class="card rest-card" style="display:none;">
+    <div class="card-head">
+      <div class="card-title" style="color:#065f46;">휴식일 타임 &amp; 메모</div>
+      <span class="badge b-green">회복 우선</span>
+    </div>
+
+    <button class="btn-primary" onclick="setWakeNow()">지금 일어났어 (현재 시각 기상 기록)</button>
+
+    <div class="time-grid">
+      <div class="time-box" style="background:#fff;">
+        <label>실제 기상 시각</label>
+        <input type="time" id="rest-wake-input" onchange="updateRestTimes()">
+      </div>
+      <div class="time-box" style="background:#fff;">
+        <label>수면 예정 시각</label>
+        <input type="time" id="rest-sleep-input" onchange="updateRestTimes()">
+      </div>
+    </div>
+
+    <div class="rest-summary-row">
+      <div class="rest-sum-box">
+        <div class="rest-sum-lbl">오늘 예상 각성 시간</div>
+        <div class="rest-sum-val" id="rest-awake-val">10시간</div>
+      </div>
+      <div class="rest-sum-box">
+        <div class="rest-sum-lbl">예상 입면 (+30분)</div>
+        <div class="rest-sum-val" id="rest-fall-val">오후 10:30</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div class="card-head" style="margin-bottom:2px;">
+        <div>
+          <div style="font-size:13px; font-weight:800; color:#065f46;">오늘의 회복 체크</div>
+          <div style="font-size:11px; color:var(--sub); margin-top:2px;">잘 쉬고 있는 나를 가볍게 기록해 보세요</div>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="btn-xs" id="rest-check-edit-btn" onclick="toggleRestCheckEditMode()">편집</button>
+          <button class="btn-xs" onclick="openRestCheckModal()">+ 추가</button>
+        </div>
+      </div>
+      <div class="edit-hint" id="rest-check-edit-hint">삭제할 항목의 × 버튼을 눌러 목록에서 뺄 수 있어요</div>
+      <div class="chip-wrap" id="rest-check-chips"></div>
+    </div>
+
+    <div>
+      <div style="font-size:13px; font-weight:800; color:#065f46; margin-bottom:6px;">오늘의 간단한 일정 및 휴식 메모</div>
+      <textarea id="rest-memo-input" class="input-box" style="width:100%; height:84px; background:#fff;" placeholder="예: 병원 다녀오기, 낮잠 1시간, 따뜻한 죽 먹기 등 가볍게 메모" oninput="saveRestMemo()"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 잘거야 탭 -->
+<div id="tab-health" class="tab-panel">
+  <!-- 수면 계산기 -->
+  <div class="card">
+    <div class="card-head" style="margin-bottom:4px;">
+      <div>
+        <div class="card-title">수면 계산기</div>
+        <div class="card-sub">30분 뒤 입면 기준으로 최적 기상 시각을 계산합니다</div>
+      </div>
+      <span class="badge b-blue" id="health-date-label">12/01</span>
+    </div>
+
+    <div class="awake-banner">
+      <span class="awake-banner-label">오늘 총 각성 시간</span>
+      <span class="awake-banner-val" id="sleep-awake-val">10시간</span>
+    </div>
+
+    <button class="btn-dark-full" onclick="setSleepPrepNow()">지금 잘 준비 (30분 뒤 입면 기준 계산)</button>
+
+    <div class="time-grid">
+      <div class="time-box">
+        <label>잘 준비 시각</label>
+        <input type="time" id="sleep-prep-input" onchange="updateSleepPrep()">
+      </div>
+      <div class="time-box">
+        <label>예상 입면 (+30분)</label>
+        <div class="time-readonly" id="sleep-fall-display">오후 10:30</div>
+      </div>
+    </div>
+
+    <div class="sleep-cards">
+      <div class="sleep-opt blue">
+        <div class="sleep-opt-lbl">7시간 수면</div>
+        <div class="sleep-opt-time" id="wake-opt-7">오전 5:30</div>
+      </div>
+      <div class="sleep-opt green">
+        <div class="sleep-opt-lbl">7시간 30분</div>
+        <div class="sleep-opt-time" id="wake-opt-75">오전 6:00</div>
+      </div>
+      <div class="sleep-opt blue">
+        <div class="sleep-opt-lbl">8시간 수면</div>
+        <div class="sleep-opt-time" id="wake-opt-8">오전 6:30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 회복 모드 토글 -->
+  <div class="card">
+    <div class="toggle-card">
+      <div style="flex:1;">
+        <div class="card-head-left">
+          <span class="card-title" id="rec-mode-title">배탈·위장 회복 모드</span>
+          <button class="btn-xs" onclick="openRecModal()">편집</button>
+        </div>
+        <div class="card-sub" id="rec-mode-desc">위장 회복을 최우선으로 두고 복용 기록을 관리합니다</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="rec-mode-toggle" onchange="toggleRecMode()">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- 영양제 & ADHD 약 -->
+  <div class="card">
+    <div class="card-head" style="margin-bottom:2px;">
+      <div>
+        <div class="card-title">오늘 먹은 영양제</div>
+        <div class="card-sub">복용한 항목을 여러 개 선택할 수 있어요</div>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="btn-xs" id="supp-edit-btn" onclick="toggleSuppEditMode()">편집</button>
+        <button class="btn-xs" onclick="openSuppModal()">+ 추가</button>
+      </div>
+    </div>
+    <div class="edit-hint" id="supp-edit-hint">삭제할 영양제의 × 버튼을 눌러 목록에서 뺄 수 있어요</div>
+    <div class="chip-wrap" id="supp-chips"></div>
+
+    <div style="margin-top:18px; padding-top:14px; border-top:1px solid #f1f3f5;">
+      <div class="card-title">오늘 먹은 ADHD 약</div>
+      <div class="card-sub">하나만 선택하세요</div>
+      <div class="chip-wrap" id="adhd-chips"></div>
+    </div>
+  </div>
+
+  <!-- 컨디션 메모 -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:8px;">오늘의 컨디션 메모</div>
+    <textarea id="health-memo" class="input-box" style="width:100%; height:76px;" placeholder="수면 상태, 구내염/위장/생리통 상태, 작업 소감 기록" oninput="saveHealthMemo()"></textarea>
+  </div>
+</div>
+
+<!-- 4. 기록 달력 탭 (평생 달력 + 고정일정 설정) -->
+<div id="tab-cal" class="tab-panel">
+  <div class="card">
+    <div class="cal-nav">
+      <div class="cal-nav-left">
+        <button class="btn-xs" onclick="moveCalMonth(-1)">&lt;</button>
+        <div class="card-title" id="cal-month-title">2026년 12월</div>
+        <button class="btn-xs" onclick="moveCalMonth(1)">&gt;</button>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="btn-xs" onclick="jumpToToday()">오늘</button>
+        <button class="btn-xs" style="background:var(--blue-bg); color:var(--blue); border-color:#bfdbfe;" onclick="openFixedModal()">고정일정 설정</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <div class="card" id="cal-detail"></div>
+</div>
+
+<!-- 목표 추가/수정 모달 -->
+<div class="modal-bg" id="goal-modal">
+  <div class="modal">
+    <h3 id="g-modal-title">목표 추가</h3>
+    <div class="field">
+      <label>목표 유형</label>
+      <select id="g-type" onchange="toggleGoalFields()">
+        <option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option>
+        <option value="checklist">체크리스트형 (예: 이사 준비, 피드백)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>목표 제목</label>
+      <input type="text" id="g-title" placeholder="예: SF 소설 집필">
+    </div>
+    <div id="g-progress-fields">
+      <div class="time-grid">
+        <div class="field">
+          <label>현재 수치</label>
+          <input type="number" id="g-current" value="0" min="0">
+        </div>
+        <div class="field">
+          <label>목표 수치</label>
+          <input type="number" id="g-target" value="80" min="1">
+        </div>
+      </div>
+      <div class="field">
+        <label>단위</label>
+        <input type="text" id="g-unit" placeholder="예: 매, 장, 시간, 회" value="매">
+      </div>
+      <div class="field">
+        <label>부제 / 설명 (선택)</label>
+        <input type="text" id="g-subtitle" placeholder="예: 200자 원고지 기준 (한글 A4 10pt 약 8~10장)">
+      </div>
+    </div>
+    <div id="g-checklist-fields" style="display:none;">
+      <div class="field">
+        <label>D-Day 기준 날짜 (선택)</label>
+        <input type="date" id="g-target-date">
+      </div>
+      <div class="field">
+        <label>배지 문구 (D-Day 미입력 시 표시)</label>
+        <input type="text" id="g-badge-text" placeholder="예: 11월 16/16장 완료">
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn-sm" id="g-del-btn" style="color:var(--red); display:none;" onclick="deleteGoal()">삭제</button>
+      <button class="btn-sm" onclick="closeModal('goal-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--blue); color:#fff; border-color:var(--blue);" onclick="saveGoal()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 블록 수정/추가 모달 -->
+<div class="modal-bg" id="block-modal">
+  <div class="modal">
+    <h3 id="modal-title">블록 추가</h3>
+    <div class="field">
+      <label>블록 이름</label>
+      <input type="text" id="m-name" placeholder="예: SF 소설 1차 집필">
+    </div>
+    <div class="field">
+      <label>구분</label>
+      <select id="m-type">
+        <option value="work">집중작업</option>
+        <option value="fixed">고정일정 (PT/수업/이사)</option>
+        <option value="rest">휴식</option>
+        <option value="prep">준비·마무리</option>
+      </select>
+    </div>
+    <div class="time-grid">
+      <div class="field">
+        <label>시작 시각</label>
+        <input type="time" id="m-start">
+      </div>
+      <div class="field">
+        <label>종료 시각</label>
+        <input type="time" id="m-end">
+      </div>
+    </div>
+    <div class="field">
+      <label>메모</label>
+      <input type="text" id="m-memo" placeholder="세부 내용">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn-sm" id="m-del-btn" style="color:var(--red); display:none;" onclick="deleteBlock()">삭제</button>
+      <button class="btn-sm" onclick="closeModal('block-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--blue); color:#fff; border-color:var(--blue);" onclick="saveBlock()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 요일별 고정 일정 설정 모달 -->
+<div class="modal-bg" id="fixed-modal">
+  <div class="modal">
+    <h3>요일별 고정 일정 설정</h3>
+    <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
+      매주 반복되는 수업이나 운동 일정을 자유롭게 바꿀 수 있어요. 달력 표시와 자동 세팅에 바로 반영됩니다.
+    </div>
+    <div id="fixed-days-list"></div>
+
+    <div id="fixed-editor-box" class="fixed-editor-box" style="display:none;">
+      <div style="font-size:13px; font-weight:800; color:var(--blue); margin-bottom:8px;" id="fixed-editor-title">월요일 일정 편집</div>
+      <div class="time-grid">
+        <div class="field">
+          <label>달력 짧은 표시 (2~3자)</label>
+          <input type="text" id="fx-short" placeholder="예: PT, 웹툰">
+        </div>
+        <div class="field">
+          <label>배지 색상</label>
+          <select id="fx-color">
+            <option value="t-pt">파랑 (운동/PT)</option>
+            <option value="t-wt">노랑 (수업/강의)</option>
+            <option value="t-etc">보라 (기타 일정)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>일정 이름</label>
+        <input type="text" id="fx-name" placeholder="예: PT 수업 이동 및 운동">
+      </div>
+      <div class="time-grid">
+        <div class="field">
+          <label>시작 시각</label>
+          <input type="time" id="fx-start">
+        </div>
+        <div class="field">
+          <label>종료 시각</label>
+          <input type="time" id="fx-end">
+        </div>
+      </div>
+      <div class="field">
+        <label>메모 (선택)</label>
+        <input type="text" id="fx-memo" placeholder="예: 오후 5시 PT 수업">
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn-sm" style="color:var(--red);" onclick="clearFixedDay()">이 요일 비우기</button>
+        <button class="btn-sm" onclick="cancelFixedEdit()">취소</button>
+        <button class="btn-sm" style="background:var(--blue); color:#fff; border-color:var(--blue);" onclick="saveFixedDay()">적용</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn-sm" onclick="closeModal('fixed-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 회복 모드 문구 수정 모달 -->
+<div class="modal-bg" id="rec-modal">
+  <div class="modal">
+    <h3>컨디션 모드 문구 수정</h3>
+    <div class="field">
+      <label>빠른 프리셋 선택</label>
+      <div class="chip-wrap" style="margin-top:4px; margin-bottom:8px;">
+        <button class="chip preset" onclick="applyRecPreset('배탈·위장 회복 모드', '위장 회복을 최우선으로 두고 복용 기록을 관리합니다')">배탈·위장 회복</button>
+        <button class="chip preset" onclick="applyRecPreset('생리통·컨디션 저하 모드', '무리하지 않고 통증 완화와 충분한 휴식을 우선합니다')">생리통·컨디션 저하</button>
+        <button class="chip preset" onclick="applyRecPreset('감기·구내염 집중 케어', '수분 섭취와 비타민 보충, 수면 확보에 집중합니다')">감기·구내염 케어</button>
+        <button class="chip preset" onclick="applyRecPreset('일반 컨디션 모드', '오늘의 영양제와 컨디션을 꾸준히 기록합니다')">일반 컨디션</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>모드 제목</label>
+      <input type="text" id="r-title" placeholder="예: 생리통·컨디션 저하 모드">
+    </div>
+    <div class="field">
+      <label>설명 문구</label>
+      <input type="text" id="r-desc" placeholder="예: 무리하지 않고 충분한 휴식을 우선합니다">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn-sm" onclick="closeModal('rec-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--blue); color:#fff; border-color:var(--blue);" onclick="saveRecModeText()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 휴식 모드 문구 수정 모달 -->
+<div class="modal-bg" id="rest-modal">
+  <div class="modal">
+    <h3>휴식 모드 문구 수정</h3>
+    <div class="field">
+      <label>빠른 프리셋 선택</label>
+      <div class="chip-wrap" style="margin-top:4px; margin-bottom:8px;">
+        <button class="chip preset" onclick="applyRestPreset('완전 휴식 모드', '작업 블록을 숨기고 기상·수면 시간과 간단한 메모만 기록합니다')">완전 휴식 모드</button>
+        <button class="chip preset" onclick="applyRestPreset('마감 후 회복 데이', '수고한 나를 위해 작업은 내려두고 충분한 휴식에 집중합니다')">마감 후 회복 데이</button>
+        <button class="chip preset" onclick="applyRestPreset('컨디션 저하 휴식일', '무리하지 않고 수면과 컨디션 회복을 최우선으로 챙깁니다')">컨디션 저하 휴식일</button>
+        <button class="chip preset" onclick="applyRestPreset('외출·리프레시 데이', '작업 대신 가벼운 외출과 기분 전환에 집중하는 하루입니다')">외출·리프레시 데이</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>모드 제목</label>
+      <input type="text" id="rm-title" placeholder="예: 완전 휴식 모드">
+    </div>
+    <div class="field">
+      <label>설명 문구</label>
+      <input type="text" id="rm-desc" placeholder="예: 작업 블록을 숨기고 기상·수면 시간과 간단한 메모만 기록합니다">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn-sm" onclick="closeModal('rest-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="saveRestModeText()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 회복 체크 항목 추가 모달 -->
+<div class="modal-bg" id="rest-check-modal">
+  <div class="modal">
+    <h3>회복 체크 항목 추가</h3>
+    <div class="field">
+      <label>새 회복 체크 항목</label>
+      <input type="text" id="new-rest-check-input" placeholder="예: 반신욕, 산책 20분, 카페인 쉬기">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+      <button class="btn-sm" onclick="closeModal('rest-check-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="addCustomRestCheck()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 영양제 추가 모달 -->
+<div class="modal-bg" id="supp-modal">
+  <div class="modal">
+    <h3>영양제 항목 추가</h3>
+    <div class="field">
+      <label>새 영양제 이름</label>
+      <input type="text" id="new-supp-input" placeholder="예: 유산균, 오메가3, 철분">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+      <button class="btn-sm" onclick="closeModal('supp-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--blue); color:#fff; border-color:var(--blue);" onclick="addCustomSupp()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 백업/복원 모달 -->
+<div class="modal-bg" id="backup-modal">
+  <div class="modal">
+    <h3>데이터 백업 / 복원</h3>
+    <div class="file-btn-grid">
+      <button class="btn-sm" style="background:var(--blue-bg); color:var(--blue); border-color:#bfdbfe; padding:10px;" onclick="downloadBackupFile()">파일로 저장 (.json)</button>
+      <label class="file-label-btn">
+        파일에서 불러오기
+        <input type="file" id="backup-file-input" accept=".json" style="display:none;" onchange="importBackupFile(event)">
+      </label>
+    </div>
+    <div class="field">
+      <label>또는 아래 백업 코드를 복사/붙여넣기 하세요.</label>
+      <textarea id="backup-text" style="height:130px; font-size:11px;"></textarea>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button class="btn-sm" onclick="copyBackup()">코드 복사</button>
+      <button class="btn-sm" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="restoreBackup()">텍스트 복원</button>
+      <button class="btn-sm" onclick="closeModal('backup-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">저장되었습니다</div>
+
+<script>
+const STORAGE_KEY = 'dandandi_work_tracker_v3';
+const LEGACY_KEY = 'dandandi_dec2026_tracker_v2';
+const DOW = ['일','월','화','수','목','금','토'];
+const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const DEFAULT_SUPPS = ['비타민 D3', '아스타잔틴', 'L-테아닌', '비타민 C', 'L-티로신', '마그네슘', '멜라토닌', '유산균'];
+const DEFAULT_REST_CHECKS = ['따뜻한 식사', '수분 충분히 섭취', '낮잠·눈 휴식', '가벼운 스트레칭', '약·영양제 챙기기'];
+const ADHD_LIST = ['메디키넷', '콘서타', '페니드', '없음/휴약'];
+
+const DEFAULT_WEEKLY_FIXED = {
+  0: null,
+  1: { short: 'PT', name: 'PT 수업 이동 및 운동', start: '16:30', end: '18:30', memo: '오후 5시 PT 수업', color: 't-pt' },
+  2: null,
+  3: { short: 'PT', name: 'PT 수업 이동 및 운동', start: '16:30', end: '18:30', memo: '오후 5시 PT 수업', color: 't-pt' },
+  4: { short: '웹툰', name: '웹툰 수업', start: '13:00', end: '16:00', memo: '오후 1시 목요 웹툰 수업', color: 't-wt' },
+  5: null,
+  6: null
+};
+
+function getTodayDateStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+let state = {
+  currentDate: getTodayDateStr(),
+  viewYear: new Date().getFullYear(),
+  viewMonth: new Date().getMonth() + 1,
+  lastSaved: '오후 8:41',
+  suppList: [...DEFAULT_SUPPS],
+  restCheckList: [...DEFAULT_REST_CHECKS],
+  weeklyFixed: JSON.parse(JSON.stringify(DEFAULT_WEEKLY_FIXED)),
+  goals: [
+    {
+      id: 'g1',
+      type: 'progress',
+      title: 'SF 소설 집필',
+      current: 0,
+      target: 80,
+      unit: '매',
+      subtitle: '200자 원고지 기준 (한글 A4 10pt 약 8~10장)'
+    },
+    {
+      id: 'g2',
+      type: 'checklist',
+      title: '12월 15일 이사 & 작업실 세팅',
+      targetDate: '2026-12-15',
+      badgeText: '',
+      items: [
+        { text: '작업실(침대 없는 방) 책상·책장 배치 구상', done: false },
+        { text: '이사업체 및 잔금·공과금 최종 확인', done: false },
+        { text: '작업 장비(노트북·신티크·케이블) 안전 포장', done: false }
+      ]
+    },
+    {
+      id: 'g3',
+      type: 'checklist',
+      title: '그림책 피드백 수시 작업',
+      targetDate: '',
+      badgeText: '11월 16/16장 완료',
+      items: [
+        { text: '출판사 1차 스케치 피드백 대기 중', done: false }
+      ]
+    }
+  ],
+  days: {
+    '2026-12-01': {
+      wake: '17:30',
+      start: '18:00',
+      sleepPrep: '22:00',
+      blocks: [
+        { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: '컨디션 체크', done: false },
+        { name: '1차 집중 (SF 소설 집필)', type: 'work', start: '13:30', end: '16:30', memo: '원고 집필', done: false },
+        { name: '휴식 및 식사', type: 'rest', start: '16:30', end: '18:00', memo: '산책·스트레칭', done: false },
+        { name: '2차 집중 (SF 소설 / 그림책)', type: 'work', start: '18:00', end: '21:00', memo: '원고 보완', done: false }
+      ],
+      restMode: {
+        active: true,
+        title: '완전 휴식 모드',
+        desc: '작업 블록을 숨기고 기상·수면 시간과 간단한 메모만 기록합니다',
+        memo: '오전 5시 15분에 잠들어서, 오전 9시 35분에 광고전화로 1차 깸. 못자다가 1시 10분쯤 다시 잠들어서 오후 5시 30분에 다시 깸. 그림책 편집담당자님과 카톡으로 소통하고, 웹툰 투고 회신 메일 확인함. 이후 휴식.',
+        checks: []
+      },
+      recMode: {
+        active: true,
+        title: '배탈·위장 회복 모드',
+        desc: '위장 회복을 최우선으로 두고 복용 기록을 관리합니다'
+      },
+      supps: [],
+      adhd: '없음/휴약',
+      memo: ''
+    }
+  }
+};
+
+let editBlockIdx = -1;
+let editGoalIdx = -1;
+let editFixedDow = null;
+let suppEditMode = false;
+let restCheckEditMode = false;
+
+function getNowTimeStr() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const ap = h < 12 ? '오전' : '오후';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${ap} ${hh}:${m}`;
+}
+
+function updateSaveIndicator() {
+  const el = document.getElementById('save-status');
+  el.textContent = state.lastSaved ? `● 로컬 저장됨 · ${state.lastSaved}` : '● 로컬 저장됨';
+}
+
+function syncViewToCurrentDate() {
+  const [y, m] = state.currentDate.split('-').map(Number);
+  state.viewYear = y;
+  state.viewMonth = m;
+}
+
+function normalizeState() {
+  if (!Array.isArray(state.suppList)) state.suppList = [...DEFAULT_SUPPS];
+  if (!Array.isArray(state.restCheckList)) state.restCheckList = [...DEFAULT_REST_CHECKS];
+  if (!state.weeklyFixed || typeof state.weeklyFixed !== 'object') {
+    state.weeklyFixed = JSON.parse(JSON.stringify(DEFAULT_WEEKLY_FIXED));
+  }
+  if (!state.currentDate || !/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate)) {
+    state.currentDate = getTodayDateStr();
+  }
+  if (!state.viewYear || !state.viewMonth) syncViewToCurrentDate();
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const savedDays = parsed.days || {};
+      state = Object.assign(state, parsed);
+      state.days = Object.assign({}, state.days, savedDays);
+    }
+  } catch (e) {}
+  normalizeState();
+  ensureDay(state.currentDate);
+  updateSaveIndicator();
+}
+
+function saveState() {
+  state.lastSaved = getNowTimeStr();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateSaveIndicator();
+}
+
+function manualSave() {
+  saveState();
+  showToast('로컬에 저장되었습니다!');
+}
+
+function getDow(dateStr) {
+  const [y,m,d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+function getFixedLabel(dateStr) {
+  if (dateStr === '2026-12-15') return '이사 당일';
+  const dow = getDow(dateStr);
+  const f = state.weeklyFixed[dow];
+  if (f && f.name) {
+    return `${fmtAmp(f.start)} ${f.short || f.name}`;
+  }
+  return '고정일정 없음 (집필 집중)';
+}
+
+function createDefaultBlocks(dateStr) {
+  if (dateStr === '2026-12-15') {
+    return [
+      { name: '이사 진행 및 짐 정리', type: 'fixed', start: '09:00', end: '16:00', memo: '새 집 이동 및 가구 배치', done: false },
+      { name: '작업실 기본 세팅 & 휴식', type: 'prep', start: '16:00', end: '19:00', memo: '무리하지 않고 컨디션 조절', done: false }
+    ];
+  }
+  const dow = getDow(dateStr);
+  const f = state.weeklyFixed[dow];
+  if (f && f.name) {
+    const startMin = toMin(f.start || '15:00');
+    const endMin = toMin(f.end || '17:00');
+    if (startMin <= 14 * 60) {
+      return [
+        { name: `기상 및 ${f.short || '일정'} 준비`, type: 'prep', start: fromMin(startMin - 120), end: fromMin(startMin - 30), memo: '식사 및 이동', done: false },
+        { name: f.name, type: 'fixed', start: f.start, end: f.end, memo: f.memo || '', done: false },
+        { name: '귀가 및 휴식', type: 'rest', start: f.end, end: fromMin(endMin + 120), memo: '저녁 식사 및 회복', done: false },
+        { name: '집중 작업', type: 'work', start: fromMin(endMin + 120), end: fromMin(endMin + 300), memo: '메인 프로젝트 집중', done: false }
+      ];
+    } else {
+      const work1End = fromMin(startMin - 30);
+      return [
+        { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: '물 마시기·영양제', done: false },
+        { name: '1차 집중 작업', type: 'work', start: '13:30', end: work1End, memo: '메인 프로젝트 집중', done: false },
+        { name: f.name, type: 'fixed', start: f.start, end: f.end, memo: f.memo || '', done: false },
+        { name: '식사 및 휴식', type: 'rest', start: f.end, end: fromMin(endMin + 90), memo: '충분한 휴식', done: false },
+        { name: '2차 집중 작업', type: 'work', start: fromMin(endMin + 90), end: fromMin(endMin + 240), memo: '원고 및 피드백 정리', done: false }
+      ];
+    }
+  }
+  return [
+    { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: '컨디션 체크', done: false },
+    { name: '1차 집중 작업', type: 'work', start: '13:30', end: '16:30', memo: '메인 프로젝트 집중', done: false },
+    { name: '휴식 및 식사', type: 'rest', start: '16:30', end: '18:00', memo: '산책·스트레칭', done: false },
+    { name: '2차 집중 작업', type: 'work', start: '18:00', end: '21:00', memo: '작업 보완 및 마무리', done: false }
+  ];
+}
+
+function ensureDay(dateStr) {
+  if (!state.days[dateStr]) {
+    state.days[dateStr] = {
+      wake: '12:00',
+      start: '13:30',
+      sleepPrep: '22:00',
+      blocks: createDefaultBlocks(dateStr),
+      restMode: {
+        active: false,
+        title: '완전 휴식 모드',
+        desc: '작업 블록을 숨기고 기상·수면 시간과 간단한 메모만 기록합니다',
+        memo: '',
+        checks: []
+      },
+      recMode: {
+        active: true,
+        title: '배탈·위장 회복 모드',
+        desc: '위장 회복을 최우선으로 두고 복용 기록을 관리합니다'
+      },
+      supps: ['비타민 D3', '아스타잔틴'],
+      adhd: '없음/휴약',
+      memo: ''
+    };
+  } else {
+    const d = state.days[dateStr];
+    if (!d.sleepPrep) d.sleepPrep = '22:00';
+    if (!d.restMode) {
+      d.restMode = {
+        active: false,
+        title: '완전 휴식 모드',
+        desc: '작업 블록을 숨기고 기상·수면 시간과 간단한 메모만 기록합니다',
+        memo: '',
+        checks: []
+      };
+    } else if (!Array.isArray(d.restMode.checks)) {
+      d.restMode.checks = [];
+    }
+    if (!d.recMode) {
+      d.recMode = {
+        active: true,
+        title: '배탈·위장 회복 모드',
+        desc: '위장 회복을 최우선으로 두고 복용 기록을 관리합니다'
+      };
+    }
+  }
+}
+
+function toMin(t) {
+  if (!t) return 0;
+  const [h,m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function fromMin(m) {
+  const norm = ((m % 1440) + 1440) % 1440;
+  const h = String(Math.floor(norm / 60)).padStart(2, '0');
+  const min = String(norm % 60).padStart(2, '0');
+  return `${h}:${min}`;
+}
+function fmtAmp(t) {
+  if (!t) return '-';
+  let [h,m] = t.split(':').map(Number);
+  const ap = h < 12 ? '오전' : '오후';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${ap} ${hh}:${String(m).padStart(2,'0')}`;
+}
+function diffMin(s, e) {
+  let d = toMin(e) - toMin(s);
+  if (d < 0) d += 1440;
+  return d;
+}
+function fmtDur(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h === 0) return `${m}분`;
+  if (m === 0) return `${h}시간`;
+  return `${h}시간 ${m}분`;
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+/* ==================== 1. 진행표 (통합 목표 관리) ==================== */
+function calcDDay(targetDateStr) {
+  if (!targetDateStr) return '';
+  const cur = new Date(state.currentDate + 'T00:00:00');
+  const tgt = new Date(targetDateStr + 'T00:00:00');
+  const diff = Math.round((tgt - cur) / (1000 * 60 * 60 * 24));
+  if (diff > 0) return `D-${diff}`;
+  if (diff === 0) return 'D-Day!';
+  return `D+${Math.abs(diff)}`;
+}
+
+function renderProj() {
+  const container = document.getElementById('goals-container');
+  container.innerHTML = state.goals.map((g, idx) => {
+    if (g.type === 'progress') {
+      const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+      const unit = g.unit || '매';
+      return `
+        <div class="card goal-card" data-goal-idx="${idx}">
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="drag-handle" data-idx="${idx}" title="드래그하여 순서 변경">⋮⋮</span>
+              <div class="card-title">${g.title}</div>
+              <button class="btn-xs" onclick="openGoalModal(${idx})">편집</button>
+            </div>
+            <span class="badge b-blue">${pct}%</span>
+          </div>
+          <div style="font-size:13px; color:var(--sub); font-weight:600;">
+            현재 <span style="color:var(--text); font-weight:800;">${g.current}</span>${unit} / 목표 ${g.target}${unit}
+            ${g.subtitle ? `<div style="font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${g.subtitle}</div>` : ''}
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="btn-row">
+            <button class="btn-sm" onclick="adjGoal(${idx}, -5)">-5${unit}</button>
+            <button class="btn-sm" onclick="adjGoal(${idx}, -1)">-1${unit}</button>
+            <button class="btn-sm" onclick="adjGoal(${idx}, 1)">+1${unit}</button>
+            <button class="btn-sm" onclick="adjGoal(${idx}, 5)">+5${unit}</button>
+          </div>
+        </div>
+      `;
+    } else {
+      let badgeHtml = '';
+      if (g.targetDate) {
+        badgeHtml = `<span class="badge b-red">${calcDDay(g.targetDate)}</span>`;
+      } else if (g.badgeText) {
+        badgeHtml = `<span class="badge b-green">${g.badgeText}</span>`;
+      }
+      const itemsHtml = (g.items || []).map((item, i) => `
+        <div class="check-list-item">
+          <div class="check-list-left ${item.done ? 'done-text' : ''}" onclick="toggleGoalItem(${idx}, ${i})">
+            <div class="check-circle ${item.done ? 'checked' : ''}">${item.done ? '✓' : ''}</div>
+            <span>${item.text}</span>
+          </div>
+          <button class="del-x" onclick="delGoalItem(${idx}, ${i})">×</button>
+        </div>
+      `).join('');
+      return `
+        <div class="card goal-card" data-goal-idx="${idx}">
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="drag-handle" data-idx="${idx}" title="드래그하여 순서 변경">⋮⋮</span>
+              <div class="card-title">${g.title}</div>
+              <button class="btn-xs" onclick="openGoalModal(${idx})">편집</button>
+            </div>
+            ${badgeHtml}
+          </div>
+          <div>${itemsHtml}</div>
+          <div class="add-row">
+            <input type="text" id="goal-inp-${idx}" class="input-box" placeholder="할 일 추가" onkeydown="if(event.key==='Enter') addGoalItem(${idx})">
+            <button class="btn-sm" onclick="addGoalItem(${idx})">추가</button>
+          </div>
+        </div>
+      `;
+    }
+  }).join('');
+  initGoalDrag();
+}
+
+function initGoalDrag() {
+  const handles = document.querySelectorAll('#goals-container .drag-handle');
+  handles.forEach(handle => {
+    handle.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const fromIdx = Number(handle.dataset.idx);
+      const cards = Array.from(document.querySelectorAll('#goals-container .goal-card'));
+      const draggedCard = cards[fromIdx];
+      if (!draggedCard) return;
+
+      draggedCard.classList.add('dragging');
+      let targetInsertIdx = null;
+
+      function clearDropIndicators() {
+        cards.forEach(c => c.classList.remove('drop-above', 'drop-below'));
+      }
+
+      function onPointerMove(ev) {
+        ev.preventDefault();
+        clearDropIndicators();
+        targetInsertIdx = null;
+
+        const y = ev.clientY;
+        for (let i = 0; i < cards.length; i++) {
+          const rect = cards[i].getBoundingClientRect();
+          if (y >= rect.top - 10 && y <= rect.bottom + 10) {
+            const isBelow = y > rect.top + rect.height / 2;
+            if (i !== fromIdx) {
+              cards[i].classList.add(isBelow ? 'drop-below' : 'drop-above');
+            }
+            let ins = isBelow ? i + 1 : i;
+            if (fromIdx < ins) ins--;
+            targetInsertIdx = ins;
+            break;
+          }
+        }
+      }
+
+      function onPointerUp() {
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        draggedCard.classList.remove('dragging');
+        clearDropIndicators();
+
+        if (targetInsertIdx !== null && targetInsertIdx !== fromIdx) {
+          const [moved] = state.goals.splice(fromIdx, 1);
+          state.goals.splice(targetInsertIdx, 0, moved);
+          saveState();
+          renderProj();
+          showToast('목표 순서가 변경되었습니다');
+        }
+      }
+
+      window.addEventListener('pointermove', onPointerMove, { passive: false });
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+    });
+  });
+}
+
+function adjGoal(idx, delta) {
+  const g = state.goals[idx];
+  g.current = Math.max(0, (Number(g.current) || 0) + delta);
+  saveState(); renderProj();
+}
+function toggleGoalItem(gIdx, iIdx) {
+  const item = state.goals[gIdx].items[iIdx];
+  item.done = !item.done;
+  saveState(); renderProj();
+}
+function addGoalItem(gIdx) {
+  const inp = document.getElementById(`goal-inp-${gIdx}`);
+  const txt = inp.value.trim();
+  if (!txt) return;
+  if (!state.goals[gIdx].items) state.goals[gIdx].items = [];
+  state.goals[gIdx].items.push({ text: txt, done: false });
+  inp.value = '';
+  saveState(); renderProj();
+}
+function delGoalItem(gIdx, iIdx) {
+  state.goals[gIdx].items.splice(iIdx, 1);
+  saveState(); renderProj();
+}
+
+function toggleGoalFields() {
+  const type = document.getElementById('g-type').value;
+  document.getElementById('g-progress-fields').style.display = type === 'progress' ? 'block' : 'none';
+  document.getElementById('g-checklist-fields').style.display = type === 'checklist' ? 'block' : 'none';
+}
+
+function openGoalModal(idx) {
+  editGoalIdx = idx;
+  const delBtn = document.getElementById('g-del-btn');
+  if (idx >= 0) {
+    const g = state.goals[idx];
+    document.getElementById('g-modal-title').textContent = '목표 편집';
+    document.getElementById('g-type').value = g.type;
+    document.getElementById('g-title').value = g.title;
+    document.getElementById('g-current').value = g.current || 0;
+    document.getElementById('g-target').value = g.target || 80;
+    document.getElementById('g-unit').value = g.unit || '매';
+    document.getElementById('g-subtitle').value = g.subtitle || '';
+    document.getElementById('g-target-date').value = g.targetDate || '';
+    document.getElementById('g-badge-text').value = g.badgeText || '';
+    delBtn.style.display = 'inline-block';
+  } else {
+    document.getElementById('g-modal-title').textContent = '새 목표 추가';
+    document.getElementById('g-type').value = 'progress';
+    document.getElementById('g-title').value = '';
+    document.getElementById('g-current').value = 0;
+    document.getElementById('g-target').value = 10;
+    document.getElementById('g-unit').value = '회';
+    document.getElementById('g-subtitle').value = '';
+    document.getElementById('g-target-date').value = '';
+    document.getElementById('g-badge-text').value = '';
+    delBtn.style.display = 'none';
+  }
+  toggleGoalFields();
+  document.getElementById('goal-modal').classList.add('open');
+}
+
+function saveGoal() {
+  const type = document.getElementById('g-type').value;
+  const title = document.getElementById('g-title').value.trim() || '새 목표';
+  const existing = editGoalIdx >= 0 ? state.goals[editGoalIdx] : null;
+  const obj = {
+    id: existing ? existing.id : 'g_' + Date.now(),
+    type,
+    title
+  };
+  if (type === 'progress') {
+    obj.current = Math.max(0, Number(document.getElementById('g-current').value) || 0);
+    obj.target = Math.max(1, Number(document.getElementById('g-target').value) || 1);
+    obj.unit = document.getElementById('g-unit').value.trim() || '개';
+    obj.subtitle = document.getElementById('g-subtitle').value.trim();
+  } else {
+    obj.targetDate = document.getElementById('g-target-date').value;
+    obj.badgeText = document.getElementById('g-badge-text').value.trim();
+    obj.items = (existing && Array.isArray(existing.items)) ? existing.items : [];
+  }
+  if (editGoalIdx >= 0) state.goals[editGoalIdx] = obj;
+  else state.goals.push(obj);
+  closeModal('goal-modal');
+  saveState(); renderProj(); showToast('목표가 저장되었습니다');
+}
+
+function deleteGoal() {
+  if (editGoalIdx >= 0) {
+    state.goals.splice(editGoalIdx, 1);
+    closeModal('goal-modal');
+    saveState(); renderProj(); showToast('목표가 삭제되었습니다');
+  }
+}
+
+/* ==================== 2. 일어났어 (Timeline & Rest Mode) ==================== */
+function moveDate(delta) {
+  const [y, m, d] = state.currentDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + delta);
+  const ny = dt.getFullYear();
+  const nm = String(dt.getMonth() + 1).padStart(2, '0');
+  const nd = String(dt.getDate()).padStart(2, '0');
+  state.currentDate = `${ny}-${nm}-${nd}`;
+  syncViewToCurrentDate();
+  ensureDay(state.currentDate);
+  saveState(); renderAll();
+}
+
+function setWakeNow() {
+  const now = new Date();
+  const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  state.days[state.currentDate].wake = t;
+  saveState(); renderAll(); showToast('기상 시각 기록 완료');
+}
+
+function applyDayTemplate() {
+  state.days[state.currentDate].blocks = createDefaultBlocks(state.currentDate);
+  saveState(); renderToday(); showToast('요일 고정일정 세팅 완료');
+}
+
+function updateDayTimes() {
+  const day = state.days[state.currentDate];
+  day.wake = document.getElementById('wake-input').value;
+  day.start = document.getElementById('start-input').value;
+  saveState(); renderAll();
+}
+
+function toggleRestMode() {
+  const day = state.days[state.currentDate];
+  day.restMode.active = document.getElementById('rest-mode-toggle').checked;
+  saveState();
+  renderAll();
+  showToast(day.restMode.active ? '휴식 모드가 켜졌습니다. 푹 쉬세요!' : '기본 작업 모드로 전환되었습니다');
+}
+
+function openRestModal() {
+  const rm = state.days[state.currentDate].restMode;
+  document.getElementById('rm-title').value = rm.title;
+  document.getElementById('rm-desc').value = rm.desc;
+  document.getElementById('rest-modal').classList.add('open');
+}
+
+function applyRestPreset(title, desc) {
+  document.getElementById('rm-title').value = title;
+  document.getElementById('rm-desc').value = desc;
+}
+
+function saveRestModeText() {
+  const rm = state.days[state.currentDate].restMode;
+  rm.title = document.getElementById('rm-title').value.trim() || '완전 휴식 모드';
+  rm.desc = document.getElementById('rm-desc').value.trim() || '작업 블록을 숨기고 기상·수면 시간과 간단한 메모만 기록합니다';
+  closeModal('rest-modal');
+  saveState();
+  renderToday();
+  showToast('휴식 모드 문구가 수정되었습니다');
+}
+
+function updateRestTimes() {
+  const day = state.days[state.currentDate];
+  day.wake = document.getElementById('rest-wake-input').value || '12:00';
+  day.sleepPrep = document.getElementById('rest-sleep-input').value || '22:00';
+  saveState();
+  renderAll();
+}
+
+function openRestCheckModal() {
+  document.getElementById('new-rest-check-input').value = '';
+  document.getElementById('rest-check-modal').classList.add('open');
+}
+
+function addCustomRestCheck() {
+  const val = document.getElementById('new-rest-check-input').value.trim();
+  if (!val) return;
+  if (!state.restCheckList.includes(val)) state.restCheckList.push(val);
+  const checks = state.days[state.currentDate].restMode.checks;
+  if (!checks.includes(val)) checks.push(val);
+  closeModal('rest-check-modal');
+  saveState();
+  renderToday();
+  showToast(`'${val}' 추가 완료`);
+}
+
+function toggleRestCheckEditMode() {
+  restCheckEditMode = !restCheckEditMode;
+  renderToday();
+}
+
+function removeRestCheck(val) {
+  state.restCheckList = state.restCheckList.filter(item => item !== val);
+  const checks = state.days[state.currentDate].restMode.checks;
+  state.days[state.currentDate].restMode.checks = checks.filter(item => item !== val);
+  saveState();
+  renderToday();
+  showToast(`'${val}' 목록에서 삭제됨`);
+}
+
+function toggleRestCheck(val) {
+  const arr = state.days[state.currentDate].restMode.checks;
+  const idx = arr.indexOf(val);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(val);
+  saveState();
+  renderToday();
+}
+
+function saveRestMemo() {
+  state.days[state.currentDate].restMode.memo = document.getElementById('rest-memo-input').value;
+  saveState();
+}
+
+function renderToday() {
+  ensureDay(state.currentDate);
+  const day = state.days[state.currentDate];
+  const dow = DOW[getDow(state.currentDate)];
+  document.getElementById('cur-date-label').textContent = `${state.currentDate} (${dow})`;
+  document.getElementById('fixed-info').textContent = getFixedLabel(state.currentDate);
+  document.getElementById('wake-input').value = day.wake;
+  document.getElementById('start-input').value = day.start;
+
+  const isRest = !!(day.restMode && day.restMode.active);
+  document.getElementById('rest-mode-title').textContent = day.restMode.title;
+  document.getElementById('rest-mode-desc').textContent = day.restMode.desc;
+  document.getElementById('rest-mode-toggle').checked = isRest;
+
+  document.getElementById('work-mode-controls').style.display = isRest ? 'none' : 'block';
+  document.getElementById('work-mode-timeline').style.display = isRest ? 'none' : 'block';
+  document.getElementById('rest-mode-panel').style.display = isRest ? 'block' : 'none';
+
+  if (isRest) {
+    const prep = day.sleepPrep || '22:00';
+    document.getElementById('rest-wake-input').value = day.wake;
+    document.getElementById('rest-sleep-input').value = prep;
+    const awakeMins = diffMin(day.wake || '12:00', prep);
+    const fallMin = toMin(prep) + 30;
+    document.getElementById('rest-awake-val').textContent = fmtDur(awakeMins);
+    document.getElementById('rest-fall-val').textContent = fmtAmp(fromMin(fallMin));
+
+    const editBtn = document.getElementById('rest-check-edit-btn');
+    const editHint = document.getElementById('rest-check-edit-hint');
+    if (restCheckEditMode) {
+      editBtn.textContent = '완료';
+      editBtn.classList.add('active-edit');
+      editHint.classList.add('show');
+    } else {
+      editBtn.textContent = '편집';
+      editBtn.classList.remove('active-edit');
+      editHint.classList.remove('show');
+    }
+
+    document.getElementById('rest-check-chips').innerHTML = state.restCheckList.map(item => {
+      const safeVal = item.replace(/'/g, "\\'");
+      if (restCheckEditMode) {
+        return `<button class="chip edit-mode" onclick="removeRestCheck('${safeVal}')">${item} <span class="chip-x">×</span></button>`;
+      }
+      const on = day.restMode.checks.includes(item);
+      return `<button class="chip ${on ? 'on-green' : ''}" onclick="toggleRestCheck('${safeVal}')">${on ? '✓ ' : ''}${item}</button>`;
+    }).join('');
+
+    document.getElementById('rest-memo-input').value = day.restMode.memo || '';
+    return;
+  }
+
+  const badgeMap = {
+    work: ['집중작업', 'b-blue'],
+    fixed: ['고정일정', 'b-orange'],
+    rest: ['휴식', 'b-purple'],
+    prep: ['준비·마무리', 'b-green']
+  };
+
+  let workMins = 0;
+  let totalMins = 0;
+  const wrap = document.getElementById('blocks-wrap');
+  wrap.innerHTML = day.blocks.map((b, i) => {
+    const dur = diffMin(b.start, b.end);
+    totalMins += dur;
+    if (b.type === 'work') workMins += dur;
+    const [bTxt, bCls] = badgeMap[b.type] || ['기타', 'b-blue'];
+    return `
+      <div class="block-item ${b.done ? 'done' : ''}">
+        <div class="block-top">
+          <div class="block-left">
+            <div class="check-circle ${b.done ? 'checked' : ''}" onclick="toggleBlock(${i})">${b.done ? '✓' : ''}</div>
+            <div>
+              <div class="block-name">${b.name}</div>
+              <div class="block-time">${fmtAmp(b.start)} ~ ${fmtAmp(b.end)} · ${fmtDur(dur)}</div>
+              ${b.memo ? `<div class="block-memo">${b.memo}</div>` : ''}
+            </div>
+          </div>
+          <span class="badge ${bCls}">${bTxt}</span>
+        </div>
+        <div class="block-actions">
+          <button class="btn-sm" onclick="openBlockModal(${i})">편집</button>
+          <button class="btn-sm" onclick="shiftBlock(${i}, -15)">-15분</button>
+          <button class="btn-sm" onclick="shiftBlock(${i}, 15)">+15분</button>
+          <button class="btn-sm" onclick="shiftBlock(${i}, 30)">+30분</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('sum-work').textContent = fmtDur(workMins);
+  document.getElementById('sum-awake').textContent = fmtDur(totalMins);
+  const last = day.blocks[day.blocks.length - 1];
+  document.getElementById('sum-end').textContent = last ? fmtAmp(last.end) : '-';
+}
+
+function toggleBlock(i) {
+  const b = state.days[state.currentDate].blocks[i];
+  b.done = !b.done;
+  saveState(); renderToday();
+}
+
+function shiftBlock(idx, delta) {
+  const blocks = state.days[state.currentDate].blocks;
+  const b = blocks[idx];
+  const curDur = diffMin(b.start, b.end);
+  if (curDur + delta < 5) return;
+  b.end = fromMin(toMin(b.end) + delta);
+  for (let j = idx + 1; j < blocks.length; j++) {
+    blocks[j].start = fromMin(toMin(blocks[j].start) + delta);
+    blocks[j].end = fromMin(toMin(blocks[j].end) + delta);
+  }
+  saveState(); renderToday();
+}
+
+function openBlockModal(idx) {
+  editBlockIdx = idx;
+  const blocks = state.days[state.currentDate].blocks;
+  const delBtn = document.getElementById('m-del-btn');
+  if (idx >= 0) {
+    const b = blocks[idx];
+    document.getElementById('modal-title').textContent = '블록 편집';
+    document.getElementById('m-name').value = b.name;
+    document.getElementById('m-type').value = b.type;
+    document.getElementById('m-start').value = b.start;
+    document.getElementById('m-end').value = b.end;
+    document.getElementById('m-memo').value = b.memo || '';
+    delBtn.style.display = 'inline-block';
+  } else {
+    const last = blocks[blocks.length - 1];
+    const st = last ? last.end : '14:00';
+    document.getElementById('modal-title').textContent = '블록 추가';
+    document.getElementById('m-name').value = '';
+    document.getElementById('m-type').value = 'work';
+    document.getElementById('m-start').value = st;
+    document.getElementById('m-end').value = fromMin(toMin(st) + 60);
+    document.getElementById('m-memo').value = '';
+    delBtn.style.display = 'none';
+  }
+  document.getElementById('block-modal').classList.add('open');
+}
+
+function saveBlock() {
+  const name = document.getElementById('m-name').value.trim() || '새 블록';
+  const obj = {
+    name,
+    type: document.getElementById('m-type').value,
+    start: document.getElementById('m-start').value || '12:00',
+    end: document.getElementById('m-end').value || '13:00',
+    memo: document.getElementById('m-memo').value.trim(),
+    done: editBlockIdx >= 0 ? state.days[state.currentDate].blocks[editBlockIdx].done : false
+  };
+  const blocks = state.days[state.currentDate].blocks;
+  if (editBlockIdx >= 0) blocks[editBlockIdx] = obj;
+  else blocks.push(obj);
+  closeModal('block-modal');
+  saveState(); renderToday();
+}
+
+function deleteBlock() {
+  if (editBlockIdx >= 0) {
+    state.days[state.currentDate].blocks.splice(editBlockIdx, 1);
+    closeModal('block-modal');
+    saveState(); renderToday();
+  }
+}
+
+/* ==================== 3. 잘거야 (Sleep & Health) ==================== */
+function setSleepPrepNow() {
+  const now = new Date();
+  const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  state.days[state.currentDate].sleepPrep = t;
+  saveState(); renderAll(); showToast('현재 시각 기준으로 수면 계산 완료');
+}
+
+function updateSleepPrep() {
+  state.days[state.currentDate].sleepPrep = document.getElementById('sleep-prep-input').value || '22:00';
+  saveState(); renderAll();
+}
+
+function toggleRecMode() {
+  state.days[state.currentDate].recMode.active = document.getElementById('rec-mode-toggle').checked;
+  saveState();
+}
+
+function openRecModal() {
+  const rm = state.days[state.currentDate].recMode;
+  document.getElementById('r-title').value = rm.title;
+  document.getElementById('r-desc').value = rm.desc;
+  document.getElementById('rec-modal').classList.add('open');
+}
+
+function applyRecPreset(title, desc) {
+  document.getElementById('r-title').value = title;
+  document.getElementById('r-desc').value = desc;
+}
+
+function saveRecModeText() {
+  const rm = state.days[state.currentDate].recMode;
+  rm.title = document.getElementById('r-title').value.trim() || '컨디션 회복 모드';
+  rm.desc = document.getElementById('r-desc').value.trim() || '컨디션 관리를 우선합니다';
+  closeModal('rec-modal');
+  saveState(); renderHealth(); showToast('컨디션 모드 문구가 수정되었습니다');
+}
+
+function openSuppModal() {
+  document.getElementById('new-supp-input').value = '';
+  document.getElementById('supp-modal').classList.add('open');
+}
+
+function addCustomSupp() {
+  const val = document.getElementById('new-supp-input').value.trim();
+  if (!val) return;
+  if (!state.suppList.includes(val)) state.suppList.push(val);
+  const day = state.days[state.currentDate];
+  if (!day.supps.includes(val)) day.supps.push(val);
+  closeModal('supp-modal');
+  saveState(); renderHealth(); showToast(`'${val}' 추가 완료`);
+}
+
+function toggleSuppEditMode() {
+  suppEditMode = !suppEditMode;
+  renderHealth();
+}
+
+function removeSupp(val) {
+  state.suppList = state.suppList.filter(s => s !== val);
+  const day = state.days[state.currentDate];
+  day.supps = day.supps.filter(s => s !== val);
+  saveState();
+  renderHealth();
+  showToast(`'${val}' 목록에서 삭제됨`);
+}
+
+function renderHealth() {
+  ensureDay(state.currentDate);
+  const day = state.days[state.currentDate];
+  document.getElementById('health-date-label').textContent = state.currentDate.slice(5).replace('-', '/');
+
+  const prep = day.sleepPrep || '22:00';
+  document.getElementById('sleep-prep-input').value = prep;
+  const fallMin = toMin(prep) + 30;
+  document.getElementById('sleep-fall-display').textContent = fmtAmp(fromMin(fallMin));
+  document.getElementById('wake-opt-7').textContent = fmtAmp(fromMin(fallMin + 420));
+  document.getElementById('wake-opt-75').textContent = fmtAmp(fromMin(fallMin + 450));
+  document.getElementById('wake-opt-8').textContent = fmtAmp(fromMin(fallMin + 480));
+
+  const awakeMins = diffMin(day.wake || '12:00', prep);
+  document.getElementById('sleep-awake-val').textContent = fmtDur(awakeMins);
+
+  document.getElementById('rec-mode-title').textContent = day.recMode.title;
+  document.getElementById('rec-mode-desc').textContent = day.recMode.desc;
+  document.getElementById('rec-mode-toggle').checked = !!day.recMode.active;
+
+  const editBtn = document.getElementById('supp-edit-btn');
+  const editHint = document.getElementById('supp-edit-hint');
+  if (suppEditMode) {
+    editBtn.textContent = '완료';
+    editBtn.classList.add('active-edit');
+    editHint.classList.add('show');
+  } else {
+    editBtn.textContent = '편집';
+    editBtn.classList.remove('active-edit');
+    editHint.classList.remove('show');
+  }
+
+  document.getElementById('supp-chips').innerHTML = state.suppList.map(s => {
+    const safeVal = s.replace(/'/g, "\\'");
+    if (suppEditMode) {
+      return `<button class="chip edit-mode" onclick="removeSupp('${safeVal}')">${s} <span class="chip-x">×</span></button>`;
+    }
+    return `<button class="chip ${day.supps.includes(s) ? 'on-blue' : ''}" onclick="toggleSupp('${safeVal}')">${s}</button>`;
+  }).join('');
+
+  document.getElementById('adhd-chips').innerHTML = ADHD_LIST.map(a => `
+    <button class="chip ${day.adhd === a ? 'on-green' : ''}" onclick="setAdhd('${a}')">${a}</button>
+  `).join('');
+
+  document.getElementById('health-memo').value = day.memo || '';
+}
+
+function toggleSupp(val) {
+  const arr = state.days[state.currentDate].supps;
+  const idx = arr.indexOf(val);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(val);
+  saveState(); renderHealth();
+}
+function setAdhd(val) {
+  state.days[state.currentDate].adhd = val;
+  saveState(); renderHealth();
+}
+function saveHealthMemo() {
+  state.days[state.currentDate].memo = document.getElementById('health-memo').value;
+  saveState();
+}
+
+/* ==================== 4. 기록 달력 & 요일별 고정일정 ==================== */
+function moveCalMonth(delta) {
+  const dt = new Date(state.viewYear, state.viewMonth - 1 + delta, 1);
+  state.viewYear = dt.getFullYear();
+  state.viewMonth = dt.getMonth() + 1;
+  renderCal();
+}
+
+function jumpToToday() {
+  state.currentDate = getTodayDateStr();
+  syncViewToCurrentDate();
+  ensureDay(state.currentDate);
+  saveState();
+  renderAll();
+  showToast('오늘 날짜로 이동했습니다');
+}
+
+function renderCal() {
+  const y = state.viewYear;
+  const m = state.viewMonth;
+  document.getElementById('cal-month-title').textContent = `${y}년 ${m}월`;
+
+  const firstDow = new Date(y, m - 1, 1).getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+
+  const grid = document.getElementById('cal-grid');
+  let html = DOW.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < firstDow; i++) html += '<div></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = getDow(ds);
+    const isSel = ds === state.currentDate;
+    const isMove = ds === '2026-12-15';
+    const f = state.weeklyFixed[dow];
+
+    let tag = '';
+    if (isMove) {
+      tag = '<div class="cal-tag t-mv">이사</div>';
+    } else if (f && (f.short || f.name)) {
+      const cls = f.color || 't-pt';
+      tag = `<div class="cal-tag ${cls}">${f.short || f.name.slice(0, 3)}</div>`;
+    }
+
+    let hrHtml = '';
+    if (state.days[ds]) {
+      const dObj = state.days[ds];
+      if (dObj.restMode && dObj.restMode.active) {
+        hrHtml = '<div class="cal-tag t-rest">휴식</div>';
+      } else {
+        const wm = dObj.blocks.filter(b => b.type === 'work' && b.done).reduce((a,b) => a + diffMin(b.start, b.end), 0);
+        if (wm > 0) hrHtml = `<div class="t-hr">${(wm/60).toFixed(1)}h</div>`;
+      }
+    }
+    html += `<div class="cal-cell ${isSel ? 'selected' : ''} ${isMove ? 'move-day' : ''}" onclick="selectCalDate('${ds}')">
+      <div class="cal-num">${d}</div>${tag}${hrHtml}
+    </div>`;
+  }
+  grid.innerHTML = html;
+
+  const day = state.days[state.currentDate];
+  const isRest = !!(day.restMode && day.restMode.active);
+  const wm = day.blocks.filter(b => b.type === 'work').reduce((a,b) => a + diffMin(b.start, b.end), 0);
+  const statusLine = isRest
+    ? `<span style="color:var(--green); font-weight:700;">${day.restMode.title} 적용됨</span>${day.restMode.memo ? ` · 메모: ${day.restMode.memo}` : ''}`
+    : `고정일정: ${getFixedLabel(state.currentDate)} · 예정 실작업: ${fmtDur(wm)}`;
+
+  document.getElementById('cal-detail').innerHTML = `
+    <div class="card-head">
+      <div class="card-title">${state.currentDate} (${DOW[getDow(state.currentDate)]})</div>
+      <button class="btn-sm" onclick="goEditToday()">이 날짜 편집하기</button>
+    </div>
+    <div style="font-size:12px; color:var(--sub); margin-bottom:6px;">
+      ${statusLine}
+    </div>
+    <div style="font-size:12px; color:var(--text);">
+      복용: ${day.supps.join(', ') || '없음'} / ADHD약: ${day.adhd}
+    </div>
+  `;
+}
+
+function selectCalDate(ds) {
+  state.currentDate = ds;
+  syncViewToCurrentDate();
+  ensureDay(ds);
+  saveState(); renderAll();
+}
+function goEditToday() {
+  const btns = document.querySelectorAll('.tab-btn');
+  switchTab('today', btns[1]);
+}
+
+/* 요일별 고정 일정 모달 로직 */
+function openFixedModal() {
+  editFixedDow = null;
+  document.getElementById('fixed-editor-box').style.display = 'none';
+  renderFixedDaysList();
+  document.getElementById('fixed-modal').classList.add('open');
+}
+
+function renderFixedDaysList() {
+  const listEl = document.getElementById('fixed-days-list');
+  listEl.innerHTML = DOW_ORDER.map(dow => {
+    const f = state.weeklyFixed[dow];
+    const isEditing = editFixedDow === dow;
+    const infoHtml = f
+      ? `<div class="fixed-row-name">${f.name} <span class="cal-tag ${f.color || 't-pt'}" style="display:inline-block; margin-left:4px;">${f.short || ''}</span></div>
+         <div class="fixed-row-sub">${fmtAmp(f.start)} ~ ${fmtAmp(f.end)}${f.memo ? ' · ' + f.memo : ''}</div>`
+      : `<div class="fixed-row-sub">등록된 고정 일정 없음</div>`;
+    return `
+      <div class="fixed-row ${isEditing ? 'active-edit' : ''}">
+        <span class="fixed-dow-badge">${DOW[dow]}</span>
+        <div class="fixed-row-info">${infoHtml}</div>
+        <button class="btn-xs" onclick="selectFixedDow(${dow})">${f ? '편집' : '+ 추가'}</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectFixedDow(dow) {
+  editFixedDow = dow;
+  const f = state.weeklyFixed[dow];
+  document.getElementById('fixed-editor-title').textContent = `${DOW[dow]}요일 고정 일정 편집`;
+  document.getElementById('fx-short').value = f ? (f.short || '') : '';
+  document.getElementById('fx-color').value = f ? (f.color || 't-pt') : 't-pt';
+  document.getElementById('fx-name').value = f ? (f.name || '') : '';
+  document.getElementById('fx-start').value = f ? (f.start || '15:00') : '15:00';
+  document.getElementById('fx-end').value = f ? (f.end || '17:00') : '17:00';
+  document.getElementById('fx-memo').value = f ? (f.memo || '') : '';
+  document.getElementById('fixed-editor-box').style.display = 'block';
+  renderFixedDaysList();
+}
+
+function cancelFixedEdit() {
+  editFixedDow = null;
+  document.getElementById('fixed-editor-box').style.display = 'none';
+  renderFixedDaysList();
+}
+
+function saveFixedDay() {
+  if (editFixedDow === null) return;
+  const name = document.getElementById('fx-name').value.trim();
+  if (!name) {
+    showToast('일정 이름을 입력해 주세요');
+    return;
+  }
+  const shortVal = document.getElementById('fx-short').value.trim() || name.slice(0, 2);
+  state.weeklyFixed[editFixedDow] = {
+    short: shortVal,
+    color: document.getElementById('fx-color').value,
+    name,
+    start: document.getElementById('fx-start').value || '15:00',
+    end: document.getElementById('fx-end').value || '17:00',
+    memo: document.getElementById('fx-memo').value.trim()
+  };
+  editFixedDow = null;
+  document.getElementById('fixed-editor-box').style.display = 'none';
+  saveState();
+  renderFixedDaysList();
+  renderAll();
+  showToast('요일 고정 일정이 저장되었습니다');
+}
+
+function clearFixedDay() {
+  if (editFixedDow === null) return;
+  state.weeklyFixed[editFixedDow] = null;
+  editFixedDow = null;
+  document.getElementById('fixed-editor-box').style.display = 'none';
+  saveState();
+  renderFixedDaysList();
+  renderAll();
+  showToast('해당 요일의 고정 일정을 비웠습니다');
+}
+
+/* ==================== 브리핑 복사 & 파일 백업/복원 ==================== */
+function copyTextSafe(text, successMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast(successMsg);
+  } catch (e) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+    }
+  }
+  document.body.removeChild(ta);
+}
+
+function copyBriefing() {
+  const day = state.days[state.currentDate];
+  const wm = day.blocks.filter(b => b.type === 'work').reduce((a,b) => a + diffMin(b.start, b.end), 0);
+  const tm = day.blocks.reduce((a,b) => a + diffMin(b.start, b.end), 0);
+  const prep = day.sleepPrep || '22:00';
+  const fallMin = toMin(prep) + 30;
+  const awakeMins = diffMin(day.wake || '12:00', prep);
+  const isRest = !!(day.restMode && day.restMode.active);
+
+  const goalLines = state.goals.map(g => {
+    if (g.type === 'progress') {
+      const pct = g.target > 0 ? Math.round((g.current / g.target) * 100) : 0;
+      return `- ${g.title}: ${g.current}/${g.target}${g.unit || ''} (${pct}%)`;
+    } else {
+      const doneCnt = (g.items || []).filter(i => i.done).length;
+      const totCnt = (g.items || []).length;
+      return `- ${g.title}: ${doneCnt}/${totCnt} 완료`;
+    }
+  });
+
+  const todayLines = isRest
+    ? [
+        `2) 오늘(${state.currentDate} ${DOW[getDow(state.currentDate)]}) 휴식일 기록:`,
+        `- 모드: ${day.restMode.title} (ON)`,
+        `- 기상: ${fmtAmp(day.wake)} / 수면 예정: ${fmtAmp(prep)} (예상 입면 ${fmtAmp(fromMin(fallMin))})`,
+        `- 총 각성 시간: ${fmtDur(awakeMins)}`,
+        `- 휴식 회복 체크: ${day.restMode.checks.length > 0 ? day.restMode.checks.join(', ') : '없음'}`,
+        day.restMode.memo ? `- 오늘의 간단 일정 및 휴식 메모: ${day.restMode.memo}` : ''
+      ].filter(Boolean)
+    : [
+        `2) 오늘(${state.currentDate} ${DOW[getDow(state.currentDate)]}) 타임라인:`,
+        `- 고정일정: ${getFixedLabel(state.currentDate)}`,
+        `- 기상: ${fmtAmp(day.wake)} / 작업 시작: ${fmtAmp(day.start)}`,
+        `- 순수 실작업: ${fmtDur(wm)} / 총 기록 시간: ${fmtDur(tm)}`,
+        ...day.blocks.map(b => `  [${b.done ? '완료' : '예정'}] ${b.name} (${fmtAmp(b.start)}~${fmtAmp(b.end)})`)
+      ];
+
+  const lines = [
+    `[작업 트래커 현황 브리핑]`,
+    `1) 진행표 목표:`,
+    ...goalLines,
+    ...todayLines,
+    `3) 수면 및 컨디션:`,
+    `- 잘 준비: ${fmtAmp(prep)} (예상 입면 ${fmtAmp(fromMin(fallMin))})`,
+    `- 컨디션 모드: ${day.recMode.active ? day.recMode.title + ' (ON)' : 'OFF'}`,
+    `- 영양제: ${day.supps.join(', ') || '없음'}`,
+    `- ADHD 약: ${day.adhd}`,
+    day.memo ? `- 메모: ${day.memo}` : ''
+  ].filter(Boolean).join('\n');
+
+  copyTextSafe(lines, '브리핑 복사 완료!');
+}
+
+function openBackup() {
+  document.getElementById('backup-text').value = JSON.stringify(state);
+  document.getElementById('backup-modal').classList.add('open');
+}
+function copyBackup() {
+  copyTextSafe(document.getElementById('backup-text').value, '백업 코드 복사 완료!');
+}
+function restoreBackup() {
+  try {
+    const parsed = JSON.parse(document.getElementById('backup-text').value);
+    if (parsed && parsed.days) {
+      state = Object.assign(state, parsed);
+      normalizeState();
+      saveState(); renderAll();
+      closeModal('backup-modal');
+      showToast('데이터 복원 완료!');
+    } else {
+      showToast('올바른 백업 코드가 아닙니다');
+    }
+  } catch (e) { showToast('올바른 백업 코드가 아닙니다'); }
+}
+
+function downloadBackupFile() {
+  saveState();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  a.href = url;
+  a.download = `work_tracker_backup_${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('백업 파일(.json)이 저장되었습니다!');
+}
+
+function importBackupFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.days) {
+        state = Object.assign(state, parsed);
+        normalizeState();
+        saveState(); renderAll();
+        closeModal('backup-modal');
+        showToast('파일에서 복원 완료!');
+      } else {
+        showToast('올바른 백업 파일이 아닙니다');
+      }
+    } catch (err) {
+      showToast('파일을 읽을 수 없습니다');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function renderAll() {
+  renderProj();
+  renderToday();
+  renderHealth();
+  renderCal();
+}
+
+loadState();
+renderAll();
+</script>
+</body>
+</html>
