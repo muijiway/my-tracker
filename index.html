@@ -115,7 +115,7 @@
     margin-bottom: 12px;
     gap: 8px;
   }
-  .card-head-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .card-head-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
   .card-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; color: var(--ink); }
   .card-sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
 
@@ -216,6 +216,7 @@
     font-weight: 700;
     cursor: pointer;
     transition: background 0.15s;
+    white-space: nowrap;
   }
   .btn-sm:active { background: var(--surface); }
   .btn-xs {
@@ -227,6 +228,7 @@
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }
   .btn-primary {
     width: 100%;
@@ -665,7 +667,7 @@
     border: 1px solid transparent;
     border-radius: 12px;
     padding: 6px 2px;
-    min-height: 54px;
+    min-height: 58px;
     text-align: center;
     cursor: pointer;
     display: flex;
@@ -676,9 +678,69 @@
   }
   .cal-cell.selected { border: 1.5px solid var(--ink); background: var(--card); }
   .cal-num { font-size: 12px; font-weight: 800; color: var(--ink); }
-  .cal-tag { font-size: 9px; font-weight: 700; margin-top: 3px; padding: 1px 5px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-tag {
+    font-size: 9px;
+    font-weight: 700;
+    margin-top: 3px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.35;
+  }
+  .cal-tag-btn {
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .cal-tag-btn:active { transform: scale(0.92); opacity: 0.8; }
+  .cal-tags-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin-top: 2px;
+    width: 100%;
+  }
+  .cal-tag.mini {
+    font-size: 8px;
+    padding: 0.5px 4px;
+    margin-top: 0;
+    line-height: 1.3;
+  }
+  .cal-dots-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 4px;
+    padding: 2px 3px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .cal-mini-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
   .t-rest { background: var(--action-bg); color: var(--action); }
   .t-hr { color: var(--action); font-size: 10px; font-weight: 800; margin-top: 2px; }
+
+  .cal-detail-fixed-pill {
+    border: none;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s, transform 0.1s;
+    font-family: inherit;
+  }
+  .cal-detail-fixed-pill:active { opacity: 0.78; transform: scale(0.96); }
 
   .day-ratio-wrap {
     margin: 12px 0;
@@ -722,19 +784,30 @@
   }
   .legend-val { color: var(--ink); font-weight: 800; }
 
-  /* Weekly Fixed List & Apple-style Pastel Swatches */
-  .fixed-row {
+  /* Weekly Fixed List & Multi-Schedule Cards */
+  .fixed-day-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    background: var(--card);
+  }
+  .fixed-day-card.highlight-day {
+    border-color: var(--action);
+    background: #FAF9FF;
+  }
+  .fixed-day-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    margin-bottom: 7px;
-    background: var(--card);
     gap: 8px;
   }
-  .fixed-row.active-edit { border-color: var(--action); background: var(--action-bg); }
+  .fixed-day-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
   .fixed-dow-badge {
     width: 26px;
     height: 26px;
@@ -748,14 +821,39 @@
     font-size: 12px;
     font-weight: 800;
   }
-  .fixed-row-info { flex: 1; font-size: 12px; }
-  .fixed-row-name { font-weight: 800; color: var(--ink); }
+  .fixed-items-wrap {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .fixed-sub-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 11px;
+    background: var(--surface);
+  }
+  .fixed-sub-item.editing-now {
+    background: var(--action-bg);
+    box-shadow: inset 0 0 0 1px var(--action-border);
+  }
+  .fixed-row-info { flex: 1; font-size: 12px; min-width: 0; }
+  .fixed-row-name { font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .fixed-row-sub { font-size: 11px; color: var(--sub); margin-top: 1px; }
   .fixed-editor-box {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
   }
+
+  /* Apple-style Clean Pastel Swatches */
   .color-palette-head {
     display: flex;
     justify-content: space-between;
@@ -777,10 +875,9 @@
     cursor: pointer;
     position: relative;
     transition: transform 0.14s ease, box-shadow 0.14s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-block;
     padding: 0;
+    flex-shrink: 0;
   }
   .color-dot:active { transform: scale(0.92); }
   .color-dot.selected {
@@ -788,8 +885,8 @@
     border-color: transparent;
   }
   .color-dot.custom-dot {
-    background: #ECECF1;
-    border: 1.5px solid #D5D5DE;
+    background: conic-gradient(from 0deg, #F48C8C, #F6B07A, #EED16B, #8AD0A6, #84B6F4, #A599FA, #F4A3C8, #F48C8C);
+    border: 1.5px solid rgba(11, 11, 12, 0.08);
     overflow: hidden;
   }
   .color-dot.custom-dot input[type="color"] {
@@ -1305,17 +1402,17 @@
   </div>
 </div>
 
-<!-- 요일별 고정 일정 설정 모달 (파스텔 7색 + 커스텀 피커) -->
+<!-- 요일별 고정 일정 설정 모달 (다중 등록 + 파스텔 7색 & 커스텀 피커) -->
 <div class="modal-bg" id="fixed-modal">
-  <div class="modal">
+  <div class="modal" id="fixed-modal-body">
     <h3>요일별 고정 일정 설정</h3>
-    <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
-      매주 반복되는 수업이나 운동 일정을 자유롭게 등록해 두세요. 달력 표시와 자동 세팅에 바로 반영됩니다.
+    <div style="font-size:12px; color:var(--sub); margin-bottom:12px;">
+      요일마다 여러 개의 고정 일정을 자유롭게 추가하고 편집할 수 있어요.
     </div>
-    <div id="fixed-days-list"></div>
 
+    <!-- 상단 편집 영역 (클릭 시 바로 보이도록 상단 배치) -->
     <div id="fixed-editor-box" class="fixed-editor-box" style="display:none;">
-      <div style="font-size:13px; font-weight:800; color:var(--action); margin-bottom:10px;" id="fixed-editor-title">월요일 일정 편집</div>
+      <div style="font-size:13px; font-weight:800; color:var(--action); margin-bottom:10px;" id="fixed-editor-title">월요일 고정 일정 편집</div>
       <div class="field">
         <label>달력 짧은 표시 (2~3자)</label>
         <input type="text" id="fx-short" placeholder="예: PT, 웹툰" oninput="updateFixedColorPreview()">
@@ -1346,11 +1443,13 @@
         <input type="text" id="fx-memo" placeholder="세부 메모">
       </div>
       <div class="btn-row" style="justify-content:flex-end;">
-        <button class="btn-sm" style="color:var(--coral);" onclick="clearFixedDay()">이 요일 비우기</button>
+        <button class="btn-sm" id="fx-del-btn" style="color:var(--coral); display:none;" onclick="deleteFixedItem()">삭제</button>
         <button class="btn-sm" onclick="cancelFixedEdit()">취소</button>
         <button class="btn-sm" style="background:var(--ink); color:#fff; border-color:var(--ink);" onclick="saveFixedDay()">적용</button>
       </div>
     </div>
+
+    <div id="fixed-days-list"></div>
 
     <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
       <button class="btn-sm" onclick="closeModal('fixed-modal')">닫기</button>
@@ -1587,7 +1686,9 @@ const PASTEL_PRESETS = [
   { id: 'pastel-gray',   name: '슬레이트',  dot: '#9E9EA8', bg: '#EFEFF4', fg: '#4A4A54' }
 ];
 
-const EMPTY_WEEKLY_FIXED = { 0: null, 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+function createEmptyWeeklyFixed() {
+  return { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+}
 
 function getTodayDateStr() {
   const now = new Date();
@@ -1606,7 +1707,7 @@ let state = {
   suppList: [...DEFAULT_SUPPS],
   restCheckList: [...DEFAULT_REST_CHECKS],
   adhdList: [...DEFAULT_ADHD],
-  weeklyFixed: JSON.parse(JSON.stringify(EMPTY_WEEKLY_FIXED)),
+  weeklyFixed: createEmptyWeeklyFixed(),
   goals: [],
   days: {}
 };
@@ -1623,6 +1724,8 @@ let editPageItemIdx = -1;
 let editNovelGoalIdx = -1;
 let editNovelEpIdx = -1;
 let editFixedDow = null;
+let editFixedIdx = -1;
+let highlightFixedDow = null;
 let selectedFixedColor = 'pastel-purple';
 let suppEditMode = false;
 let adhdEditMode = false;
@@ -1675,13 +1778,32 @@ function syncViewToCurrentDate() {
   state.viewMonth = m;
 }
 
+function normalizeWeeklyFixed(wf) {
+  const out = createEmptyWeeklyFixed();
+  if (!wf || typeof wf !== 'object') return out;
+  for (let i = 0; i < 7; i++) {
+    const val = wf[i];
+    if (Array.isArray(val)) {
+      out[i] = val.filter(item => item && item.name);
+    } else if (val && typeof val === 'object' && val.name) {
+      out[i] = [val];
+    } else {
+      out[i] = [];
+    }
+  }
+  return out;
+}
+
+function getFixedList(dow) {
+  const arr = state.weeklyFixed && state.weeklyFixed[dow];
+  return Array.isArray(arr) ? arr : [];
+}
+
 function normalizeState() {
   if (!Array.isArray(state.suppList)) state.suppList = [...DEFAULT_SUPPS];
   if (!Array.isArray(state.restCheckList)) state.restCheckList = [...DEFAULT_REST_CHECKS];
   if (!Array.isArray(state.adhdList)) state.adhdList = [...DEFAULT_ADHD];
-  if (!state.weeklyFixed || typeof state.weeklyFixed !== 'object') {
-    state.weeklyFixed = JSON.parse(JSON.stringify(EMPTY_WEEKLY_FIXED));
-  }
+  state.weeklyFixed = normalizeWeeklyFixed(state.weeklyFixed);
   if (!Array.isArray(state.goals)) state.goals = [];
   if (!state.days || typeof state.days !== 'object') state.days = {};
   if (typeof state.updatedAt !== 'number') state.updatedAt = 0;
@@ -2006,17 +2128,34 @@ function getDow(dateStr) {
 
 function getFixedLabel(dateStr) {
   const dow = getDow(dateStr);
-  const f = state.weeklyFixed[dow];
-  if (f && f.name) {
-    return `${fmtAmp(f.start)} ${f.short || f.name}`;
-  }
-  return '고정일정 없음';
+  const list = getFixedList(dow);
+  if (list.length === 0) return '고정일정 없음';
+  if (list.length === 1) return `${fmtAmp(list[0].start)} ${list[0].short || list[0].name}`;
+  return `${list[0].short || list[0].name} 외 ${list.length - 1}건`;
+}
+
+function getFixedBriefingLabel(dateStr) {
+  const dow = getDow(dateStr);
+  const list = getFixedList(dow);
+  if (list.length === 0) return '고정일정 없음';
+  return list.map(f => `${fmtAmp(f.start)} ${f.short || f.name}`).join(', ');
 }
 
 function createDefaultBlocks(dateStr) {
   const dow = getDow(dateStr);
-  const f = state.weeklyFixed[dow];
-  if (f && f.name) {
+  const list = getFixedList(dow);
+
+  if (list.length === 0) {
+    return [
+      { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: '컨디션 체크', done: false },
+      { name: '1차 집중 작업', type: 'work', start: '13:30', end: '16:30', memo: '메인 프로젝트 집중', done: false },
+      { name: '휴식 및 식사', type: 'rest', start: '16:30', end: '18:00', memo: '산책·스트레칭', done: false },
+      { name: '2차 집중 작업', type: 'work', start: '18:00', end: '21:00', memo: '작업 보완 및 마무리', done: false }
+    ];
+  }
+
+  if (list.length === 1) {
+    const f = list[0];
     const startMin = toMin(f.start || '15:00');
     const endMin = toMin(f.end || '17:00');
     if (startMin <= 14 * 60) {
@@ -2037,12 +2176,33 @@ function createDefaultBlocks(dateStr) {
       ];
     }
   }
-  return [
-    { name: '기상 후 회복·식사', type: 'prep', start: '12:00', end: '13:30', memo: '컨디션 체크', done: false },
-    { name: '1차 집중 작업', type: 'work', start: '13:30', end: '16:30', memo: '메인 프로젝트 집중', done: false },
-    { name: '휴식 및 식사', type: 'rest', start: '16:30', end: '18:00', memo: '산책·스트레칭', done: false },
-    { name: '2차 집중 작업', type: 'work', start: '18:00', end: '21:00', memo: '작업 보완 및 마무리', done: false }
-  ];
+
+  const sorted = [...list].sort((a, b) => toMin(a.start) - toMin(b.start));
+  const blocks = [];
+  const firstStart = toMin(sorted[0].start || '13:00');
+  const prepStart = Math.max(480, firstStart - 90);
+  blocks.push({ name: '기상 및 준비', type: 'prep', start: fromMin(prepStart), end: fromMin(firstStart), memo: '식사 및 이동 준비', done: false });
+
+  let prevEnd = firstStart;
+  sorted.forEach((f, idx) => {
+    const sMin = toMin(f.start || '15:00');
+    const eMin = toMin(f.end || '17:00');
+    if (idx > 0) {
+      const gap = sMin - prevEnd;
+      if (gap >= 90) {
+        blocks.push({ name: '집중 작업', type: 'work', start: fromMin(prevEnd), end: fromMin(sMin - 30), memo: '일정 사이 집중', done: false });
+        blocks.push({ name: '휴식 및 이동', type: 'rest', start: fromMin(sMin - 30), end: f.start, memo: '', done: false });
+      } else if (gap >= 20) {
+        blocks.push({ name: '휴식 및 이동', type: 'rest', start: fromMin(prevEnd), end: f.start, memo: '', done: false });
+      }
+    }
+    blocks.push({ name: f.name, type: 'fixed', start: f.start, end: f.end, memo: f.memo || '', done: false });
+    prevEnd = eMin;
+  });
+
+  blocks.push({ name: '식사 및 휴식', type: 'rest', start: fromMin(prevEnd), end: fromMin(prevEnd + 90), memo: '충분한 휴식', done: false });
+  blocks.push({ name: '집중 작업', type: 'work', start: fromMin(prevEnd + 90), end: fromMin(prevEnd + 240), memo: '메인 프로젝트 집중', done: false });
+  return blocks;
 }
 
 function ensureDay(dateStr) {
@@ -3272,12 +3432,22 @@ function renderCal() {
     const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const dow = getDow(ds);
     const isSel = ds === state.currentDate;
-    const f = state.weeklyFixed[dow];
+    const fList = getFixedList(dow);
 
-    let tag = '';
-    if (f && (f.short || f.name)) {
+    let tagHtml = '';
+    if (fList.length === 1) {
+      const f = fList[0];
       const st = getFixedColorStyle(f.color);
-      tag = `<div class="cal-tag" style="background:${st.bg}; color:${st.fg};">${f.short || f.name.slice(0, 3)}</div>`;
+      tagHtml = `<div class="cal-tag cal-tag-btn" style="background:${st.bg}; color:${st.fg};" onclick="openFixedDirect(${dow}, 0, event)" title="${f.name} 편집">${f.short || f.name.slice(0, 3)}</div>`;
+    } else if (fList.length === 2) {
+      tagHtml = `<div class="cal-tags-stack">` + fList.map((f, fi) => {
+        const st = getFixedColorStyle(f.color);
+        return `<div class="cal-tag mini cal-tag-btn" style="background:${st.bg}; color:${st.fg};" onclick="openFixedDirect(${dow}, ${fi}, event)" title="${f.name} 편집">${f.short || f.name.slice(0, 3)}</div>`;
+      }).join('') + `</div>`;
+    } else if (fList.length >= 3) {
+      tagHtml = `<div class="cal-dots-row" onclick="openFixedDayList(${dow}, event)" title="고정일정 ${fList.length}건 편집">` +
+        fList.map(f => `<span class="cal-mini-dot" style="background:${getFixedColorStyle(f.color).dot};"></span>`).join('') +
+        `</div>`;
     }
 
     let hrHtml = '';
@@ -3291,12 +3461,19 @@ function renderCal() {
       }
     }
     html += `<div class="cal-cell ${isSel ? 'selected' : ''}" onclick="selectCalDate('${ds}')">
-      <div class="cal-num">${d}</div>${tag}${hrHtml}
+      <div class="cal-num">${d}</div>${tagHtml}${hrHtml}
     </div>`;
   }
   grid.innerHTML = html;
 
   const day = state.days[state.currentDate];
+  const curDow = getDow(state.currentDate);
+  const curFixedList = getFixedList(curDow);
+  const fixedHeaderPills = curFixedList.map((f, fi) => {
+    const st = getFixedColorStyle(f.color);
+    return `<button type="button" class="cal-detail-fixed-pill" style="background:${st.bg}; color:${st.fg};" onclick="openFixedDirect(${curDow}, ${fi}, event)" title="눌러서 일정 편집">${f.short || f.name} ${fmtAmp(f.start)}</button>`;
+  }).join('');
+
   const isRest = !!(day.restMode && day.restMode.active);
   const prep = day.sleepPrep || '22:00';
   const awakeMins = diffMin(day.wake || '12:00', prep);
@@ -3371,8 +3548,11 @@ function renderCal() {
   }
 
   document.getElementById('cal-detail').innerHTML = `
-    <div class="card-head" style="margin-bottom:6px;">
-      <div class="card-title">${state.currentDate} (${DOW[getDow(state.currentDate)]})</div>
+    <div class="card-head" style="margin-bottom:6px; align-items:flex-start;">
+      <div class="card-head-left">
+        <div class="card-title">${state.currentDate} (${DOW[curDow]})</div>
+        ${fixedHeaderPills}
+      </div>
       <button class="btn-sm" onclick="goEditToday()">타임라인 보기</button>
     </div>
     ${detailBodyHtml}
@@ -3393,34 +3573,74 @@ function goEditToday() {
   switchTab('today', btns[1]);
 }
 
-/* 요일별 고정 일정 & 애플 스타일 컬러 피커 로직 */
+/* 요일별 다중 고정 일정 & 파스텔 컬러 피커 로직 */
 function openFixedModal() {
   editFixedDow = null;
+  editFixedIdx = -1;
+  highlightFixedDow = null;
   document.getElementById('fixed-editor-box').style.display = 'none';
   renderFixedDaysList();
   document.getElementById('fixed-modal').classList.add('open');
+  document.getElementById('fixed-modal-body').scrollTop = 0;
+}
+
+function openFixedDirect(dow, itemIdx, ev) {
+  if (ev) ev.stopPropagation();
+  highlightFixedDow = dow;
+  document.getElementById('fixed-modal').classList.add('open');
+  selectFixedItem(dow, itemIdx);
+}
+
+function openFixedDayList(dow, ev) {
+  if (ev) ev.stopPropagation();
+  editFixedDow = null;
+  editFixedIdx = -1;
+  highlightFixedDow = dow;
+  document.getElementById('fixed-editor-box').style.display = 'none';
+  renderFixedDaysList();
+  document.getElementById('fixed-modal').classList.add('open');
+  const card = document.getElementById(`fixed-day-card-${dow}`);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function renderFixedDaysList() {
   const listEl = document.getElementById('fixed-days-list');
   listEl.innerHTML = DOW_ORDER.map(dow => {
-    const f = state.weeklyFixed[dow];
-    const isEditing = editFixedDow === dow;
-    let infoHtml = `<div class="fixed-row-sub">등록된 고정 일정 없음</div>`;
-    if (f) {
-      const st = getFixedColorStyle(f.color);
-      infoHtml = `
-        <div class="fixed-row-name">${f.name}
-          <span class="cal-tag" style="display:inline-block; margin-left:4px; margin-top:0; background:${st.bg}; color:${st.fg};">${f.short || ''}</span>
-        </div>
-        <div class="fixed-row-sub">${fmtAmp(f.start)} ~ ${fmtAmp(f.end)}${f.memo ? ' · ' + f.memo : ''}</div>
-      `;
-    }
+    const list = getFixedList(dow);
+    const isHighlight = highlightFixedDow === dow || editFixedDow === dow;
+    const countLabel = list.length > 0
+      ? `<span style="font-size:12px; font-weight:700; color:var(--text);">${list.length}개의 고정 일정</span>`
+      : `<span style="font-size:12px; color:var(--sub);">등록된 고정 일정 없음</span>`;
+
+    const itemsHtml = list.length > 0
+      ? `<div class="fixed-items-wrap">` + list.map((f, idx) => {
+          const st = getFixedColorStyle(f.color);
+          const isEditingThis = editFixedDow === dow && editFixedIdx === idx;
+          return `
+            <div class="fixed-sub-item ${isEditingThis ? 'editing-now' : ''}">
+              <div class="fixed-row-info">
+                <div class="fixed-row-name">
+                  <span>${f.name}</span>
+                  <span class="cal-tag" style="margin-top:0; background:${st.bg}; color:${st.fg};">${f.short || ''}</span>
+                </div>
+                <div class="fixed-row-sub">${fmtAmp(f.start)} ~ ${fmtAmp(f.end)}${f.memo ? ' · ' + f.memo : ''}</div>
+              </div>
+              <button class="btn-xs" onclick="selectFixedItem(${dow}, ${idx})">편집</button>
+            </div>
+          `;
+        }).join('') + `</div>`
+      : '';
+
     return `
-      <div class="fixed-row ${isEditing ? 'active-edit' : ''}">
-        <span class="fixed-dow-badge">${DOW[dow]}</span>
-        <div class="fixed-row-info">${infoHtml}</div>
-        <button class="btn-xs" onclick="selectFixedDow(${dow})">${f ? '편집' : '+ 추가'}</button>
+      <div class="fixed-day-card ${isHighlight ? 'highlight-day' : ''}" id="fixed-day-card-${dow}">
+        <div class="fixed-day-head">
+          <div class="fixed-day-head-left">
+            <span class="fixed-dow-badge">${DOW[dow]}</span>
+            ${countLabel}
+          </div>
+          <button class="btn-xs" style="background:var(--action-bg); color:var(--action); border-color:transparent;" onclick="selectFixedItem(${dow}, -1)">+ 추가</button>
+        </div>
+        ${itemsHtml}
       </div>
     `;
   }).join('');
@@ -3440,13 +3660,8 @@ function renderFixedColorPalette() {
   `).join('');
 
   const customStyle = isCustom ? `background:${customHex};` : '';
-  const iconStroke = isCustom ? '#FFFFFF' : '#6E6E77';
   const customHtml = `
     <label class="color-dot custom-dot ${isCustom ? 'selected' : ''}" style="${customStyle}" title="직접 색상 고르기">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${iconStroke}" stroke-width="2.1" style="pointer-events:none;">
-        <circle cx="9.5" cy="12" r="5.5"></circle>
-        <circle cx="14.5" cy="12" r="5.5"></circle>
-      </svg>
       <input type="color" id="fx-custom-color" value="${customHex}" oninput="pickFixedCustomColor(this.value)">
     </label>
   `;
@@ -3476,23 +3691,33 @@ function updateFixedColorPreview() {
   prev.style.color = st.fg;
 }
 
-function selectFixedDow(dow) {
+function selectFixedItem(dow, itemIdx) {
   editFixedDow = dow;
-  const f = state.weeklyFixed[dow];
+  editFixedIdx = itemIdx;
+  highlightFixedDow = dow;
+  const list = getFixedList(dow);
+  const f = itemIdx >= 0 ? list[itemIdx] : null;
+  const delBtn = document.getElementById('fx-del-btn');
+
   selectedFixedColor = f ? normalizeLegacyColor(f.color) : 'pastel-purple';
-  document.getElementById('fixed-editor-title').textContent = `${DOW[dow]}요일 고정 일정 편집`;
+  document.getElementById('fixed-editor-title').textContent =
+    f ? `${DOW[dow]}요일 고정 일정 편집` : `${DOW[dow]}요일 고정 일정 추가`;
   document.getElementById('fx-short').value = f ? (f.short || '') : '';
   document.getElementById('fx-name').value = f ? (f.name || '') : '';
   document.getElementById('fx-start').value = f ? (f.start || '15:00') : '15:00';
   document.getElementById('fx-end').value = f ? (f.end || '17:00') : '17:00';
   document.getElementById('fx-memo').value = f ? (f.memo || '') : '';
+  delBtn.style.display = f ? 'inline-block' : 'none';
+
   document.getElementById('fixed-editor-box').style.display = 'block';
   renderFixedColorPalette();
   renderFixedDaysList();
+  document.getElementById('fixed-modal-body').scrollTop = 0;
 }
 
 function cancelFixedEdit() {
   editFixedDow = null;
+  editFixedIdx = -1;
   document.getElementById('fixed-editor-box').style.display = 'none';
   renderFixedDaysList();
 }
@@ -3505,7 +3730,7 @@ function saveFixedDay() {
     return;
   }
   const shortVal = document.getElementById('fx-short').value.trim() || name.slice(0, 2);
-  state.weeklyFixed[editFixedDow] = {
+  const item = {
     short: shortVal,
     color: selectedFixedColor || 'pastel-purple',
     name,
@@ -3513,7 +3738,18 @@ function saveFixedDay() {
     end: document.getElementById('fx-end').value || '17:00',
     memo: document.getElementById('fx-memo').value.trim()
   };
+
+  const list = getFixedList(editFixedDow);
+  if (editFixedIdx >= 0 && editFixedIdx < list.length) {
+    list[editFixedIdx] = item;
+  } else {
+    list.push(item);
+  }
+  list.sort((a, b) => toMin(a.start) - toMin(b.start));
+  state.weeklyFixed[editFixedDow] = list;
+
   editFixedDow = null;
+  editFixedIdx = -1;
   document.getElementById('fixed-editor-box').style.display = 'none';
   saveState();
   renderFixedDaysList();
@@ -3521,15 +3757,19 @@ function saveFixedDay() {
   showToast('요일 고정 일정이 저장되었습니다');
 }
 
-function clearFixedDay() {
-  if (editFixedDow === null) return;
-  state.weeklyFixed[editFixedDow] = null;
+function deleteFixedItem() {
+  if (editFixedDow === null || editFixedIdx < 0) return;
+  const list = getFixedList(editFixedDow);
+  list.splice(editFixedIdx, 1);
+  state.weeklyFixed[editFixedDow] = list;
+
   editFixedDow = null;
+  editFixedIdx = -1;
   document.getElementById('fixed-editor-box').style.display = 'none';
   saveState();
   renderFixedDaysList();
   renderAll();
-  showToast('해당 요일의 고정 일정을 비웠습니다');
+  showToast('고정 일정이 삭제되었습니다');
 }
 
 /* ==================== 브리핑 복사 & 파일 백업/복원 ==================== */
@@ -3598,7 +3838,7 @@ function copyBriefing() {
       ].filter(Boolean)
     : [
         `2) 오늘(${state.currentDate} ${DOW[getDow(state.currentDate)]}) 타임라인:`,
-        `- 고정일정: ${getFixedLabel(state.currentDate)}`,
+        `- 고정일정: ${getFixedBriefingLabel(state.currentDate)}`,
         `- 기상: ${fmtAmp(day.wake)} / 작업 시작: ${fmtAmp(day.start)}`,
         `- 순수 실작업: ${fmtDur(wm)} / 총 기록 시간: ${fmtDur(tm)}`,
         ...day.blocks.map(b => `  [${b.done ? '완료' : '예정'}] ${b.name} (${fmtAmp(b.start)}~${fmtAmp(b.end)})`)
