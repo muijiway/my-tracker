@@ -20,6 +20,10 @@
     --sky: #4B8CE8;
     --sky-bg: #EAF4FF;
     --ink: #0B0B0C;
+    --bar-work: #7B6CF6;
+    --bar-fixed: #3A3A42;
+    --bar-prep: #6BA5F2;
+    --bar-rest: #D8D8E2;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -401,6 +405,89 @@
     font-family: inherit;
   }
 
+  /* Page / Scene Time Tracker inside Goal Card */
+  .page-summary-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .page-controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .page-list-wrap {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .page-item {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    background: var(--card);
+    transition: background 0.15s;
+  }
+  .page-item.done {
+    background: var(--surface);
+    border-color: transparent;
+    opacity: 0.82;
+  }
+  .page-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .page-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+  }
+  .page-title { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .page-item.done .page-title { text-decoration: line-through; color: var(--sub); }
+  .page-memo { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .page-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding-left: 34px;
+    flex-wrap: wrap;
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .stepper button {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    width: 30px;
+    height: 28px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .stepper button:active { background: var(--surface); }
+  .stepper span {
+    min-width: 44px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
   /* Sleep Calculator */
   .awake-banner {
     display: flex;
@@ -543,7 +630,7 @@
   }
   .edit-hint.show { display: block; }
 
-  /* Calendar */
+  /* Calendar & Daily Ratio Bar */
   .cal-nav {
     display: flex;
     justify-content: space-between;
@@ -581,6 +668,48 @@
   .t-etc { background: var(--coral-bg); color: var(--coral); }
   .t-rest { background: var(--action-bg); color: var(--action); }
   .t-hr { color: var(--action); font-size: 10px; font-weight: 800; margin-top: 2px; }
+
+  .day-ratio-wrap {
+    margin: 12px 0;
+  }
+  .day-ratio-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--surface);
+    gap: 2px;
+  }
+  .day-ratio-seg {
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+  .seg-work { background: var(--bar-work); }
+  .seg-fixed { background: var(--bar-fixed); }
+  .seg-prep { background: var(--bar-prep); }
+  .seg-rest { background: var(--bar-rest); }
+  .seg-restday { background: linear-gradient(90deg, #D5CEFB, #7B6CF6); width: 100%; }
+  .day-ratio-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 9px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .legend-val { color: var(--ink); font-weight: 800; }
 
   /* Weekly Fixed List */
   .fixed-row {
@@ -947,8 +1076,17 @@
     <div class="chip-wrap" id="supp-chips"></div>
 
     <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--surface);">
-      <div class="card-title">오늘 먹은 ADHD 약</div>
-      <div class="card-sub">하나만 선택하세요</div>
+      <div class="card-head" style="margin-bottom:2px;">
+        <div>
+          <div class="card-title">오늘 먹은 ADHD 약</div>
+          <div class="card-sub">하나만 선택하세요</div>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="btn-xs" id="adhd-edit-btn" onclick="toggleAdhdEditMode()">편집</button>
+          <button class="btn-xs" onclick="openAdhdModal()">+ 추가</button>
+        </div>
+      </div>
+      <div class="edit-hint" id="adhd-edit-hint">삭제할 항목의 × 버튼을 눌러 목록에서 뺄 수 있어요</div>
       <div class="chip-wrap" id="adhd-chips"></div>
     </div>
   </div>
@@ -989,6 +1127,7 @@
       <select id="g-type" onchange="toggleGoalFields()">
         <option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option>
         <option value="checklist">체크리스트형 (예: 일정 준비, 피드백)</option>
+        <option value="pages">장면·페이지별 시간형 (그림책·웹툰 등)</option>
       </select>
     </div>
     <div class="field">
@@ -1023,6 +1162,26 @@
       <div class="field">
         <label>배지 문구 (D-Day 미입력 시 표시)</label>
         <input type="text" id="g-badge-text" placeholder="예: 진행 중, 피드백 대기">
+      </div>
+    </div>
+    <div id="g-pages-fields" style="display:none;">
+      <div class="time-grid">
+        <div class="field">
+          <label>목표 장수 (언제든 조절 가능)</label>
+          <input type="number" id="g-page-count" value="16" min="1" max="100">
+        </div>
+        <div class="field">
+          <label>새 장 기본 예상(시간)</label>
+          <input type="number" id="g-page-default-hr" value="3" min="0.5" step="0.5">
+        </div>
+      </div>
+      <div class="field">
+        <label>단위</label>
+        <input type="text" id="g-page-unit" placeholder="예: 장, 컷, 화, 페이지" value="장">
+      </div>
+      <div class="field">
+        <label>부제 / 마감 메모 (선택)</label>
+        <input type="text" id="g-page-subtitle" placeholder="예: 1차 스케치 마감 목표">
       </div>
     </div>
     <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
@@ -1214,12 +1373,56 @@
   </div>
 </div>
 
+<!-- ADHD 약 추가 모달 -->
+<div class="modal-bg" id="adhd-modal">
+  <div class="modal">
+    <h3>ADHD 약 항목 추가</h3>
+    <div class="field">
+      <label>새 약물 / 용량 이름</label>
+      <input type="text" id="new-adhd-input" placeholder="예: 메디키넷 10mg, 메디키넷 20mg">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+      <button class="btn-sm" onclick="closeModal('adhd-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--ink); color:#fff; border-color:var(--ink);" onclick="addCustomAdhd()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 개별 장면/페이지 편집 모달 -->
+<div class="modal-bg" id="page-modal">
+  <div class="modal">
+    <h3 id="p-modal-title">장면 편집</h3>
+    <div class="field">
+      <label>장면 / 페이지 이름</label>
+      <input type="text" id="p-title" placeholder="예: 14장">
+    </div>
+    <div class="time-grid">
+      <div class="field">
+        <label>예상 / 소요 시간 (h)</label>
+        <input type="number" id="p-hours" value="3" min="0" step="0.5">
+      </div>
+      <div class="field">
+        <label>난이도 / 태그 (선택)</label>
+        <input type="text" id="p-tag" placeholder="예: 보통, 어려움, 레이아웃포함">
+      </div>
+    </div>
+    <div class="field">
+      <label>메모 (선택)</label>
+      <input type="text" id="p-memo" placeholder="예: 레이아웃 설계 포함, 채색 진행 중">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn-sm" id="p-del-btn" style="color:var(--coral); display:none;" onclick="deletePageItem()">삭제</button>
+      <button class="btn-sm" onclick="closeModal('page-modal')">취소</button>
+      <button class="btn-sm" style="background:var(--ink); color:#fff; border-color:var(--ink);" onclick="savePageItem()">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- 클라우드 자동 연동 & 백업/복원 모달 -->
 <div class="modal-bg" id="backup-modal">
   <div class="modal">
     <h3>클라우드 자동 연동 &amp; 백업</h3>
 
-    <!-- 깃허브 비공개 금고 자동 연동 섹션 -->
     <div class="sync-box">
       <div class="sync-head">
         <div class="sync-title">깃허브 비공개 금고 자동 연동</div>
@@ -1274,7 +1477,7 @@ const DOW = ['일','월','화','수','목','금','토'];
 const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const DEFAULT_SUPPS = ['비타민 D3', '아스타잔틴', 'L-테아닌', '비타민 C', 'L-티로신', '마그네슘', '멜라토닌', '유산균'];
 const DEFAULT_REST_CHECKS = ['따뜻한 식사', '수분 충분히 섭취', '낮잠·눈 휴식', '가벼운 스트레칭', '약·영양제 챙기기'];
-const ADHD_LIST = ['메디키넷', '콘서타', '페니드', '없음/휴약'];
+const DEFAULT_ADHD = ['메디키넷', '콘서타', '없음/휴약'];
 
 const EMPTY_WEEKLY_FIXED = { 0: null, 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
 
@@ -1294,6 +1497,7 @@ let state = {
   updatedAt: 0,
   suppList: [...DEFAULT_SUPPS],
   restCheckList: [...DEFAULT_REST_CHECKS],
+  adhdList: [...DEFAULT_ADHD],
   weeklyFixed: JSON.parse(JSON.stringify(EMPTY_WEEKLY_FIXED)),
   goals: [],
   days: {}
@@ -1306,8 +1510,11 @@ let lastCloudCheckAt = 0;
 
 let editBlockIdx = -1;
 let editGoalIdx = -1;
+let editPageGoalIdx = -1;
+let editPageItemIdx = -1;
 let editFixedDow = null;
 let suppEditMode = false;
+let adhdEditMode = false;
 let restCheckEditMode = false;
 
 function getNowTimeStr() {
@@ -1360,6 +1567,7 @@ function syncViewToCurrentDate() {
 function normalizeState() {
   if (!Array.isArray(state.suppList)) state.suppList = [...DEFAULT_SUPPS];
   if (!Array.isArray(state.restCheckList)) state.restCheckList = [...DEFAULT_REST_CHECKS];
+  if (!Array.isArray(state.adhdList)) state.adhdList = [...DEFAULT_ADHD];
   if (!state.weeklyFixed || typeof state.weeklyFixed !== 'object') {
     state.weeklyFixed = JSON.parse(JSON.stringify(EMPTY_WEEKLY_FIXED));
   }
@@ -1761,6 +1969,10 @@ function fmtDur(mins) {
   if (m === 0) return `${h}시간`;
   return `${h}시간 ${m}분`;
 }
+function fmtHours(h) {
+  const num = Number(h) || 0;
+  return Number.isInteger(num) ? `${num}h` : `${num.toFixed(1)}h`;
+}
 
 function switchTab(id, btn) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -1788,13 +2000,22 @@ function calcDDay(targetDateStr) {
   return `D+${Math.abs(diff)}`;
 }
 
+function getPageTagBadgeClass(tag, done) {
+  if (done) return 'b-blue';
+  const t = (tag || '').trim();
+  if (!t) return 'b-purple';
+  if (t.includes('어려움') || t.includes('중요') || t.includes('마감') || t.includes('피날레') || t.includes('마지막')) return 'b-red';
+  if (t.includes('보통') || t.includes('쉬움')) return 'b-sky';
+  return 'b-blue';
+}
+
 function renderProj() {
   const container = document.getElementById('goals-container');
   if (state.goals.length === 0) {
     container.innerHTML = `
       <div class="card empty-card">
         <div class="empty-title">목표를 추가해 보세요</div>
-        <div>아래 '+ 목표 추가' 버튼을 눌러 진행 중인 프로젝트나<br>체크리스트를 자유롭게 관리할 수 있어요.</div>
+        <div>아래 '+ 목표 추가' 버튼을 눌러 진행 중인 프로젝트나<br>체크리스트, 장면별 그림 작업을 자유롭게 관리할 수 있어요.</div>
       </div>
     `;
     return;
@@ -1825,6 +2046,77 @@ function renderProj() {
             <button class="btn-sm" onclick="adjGoal(${idx}, 1)">+1${unit}</button>
             <button class="btn-sm" onclick="adjGoal(${idx}, 5)">+5${unit}</button>
           </div>
+        </div>
+      `;
+    } else if (g.type === 'pages') {
+      const pages = Array.isArray(g.pages) ? g.pages : [];
+      const unit = g.unit || '장';
+      const totalCnt = pages.length;
+      const doneCnt = pages.filter(p => p.done).length;
+      const remCnt = totalCnt - doneCnt;
+      const remHrs = pages.filter(p => !p.done).reduce((sum, p) => sum + (Number(p.hours) || 0), 0);
+      const pct = totalCnt > 0 ? Math.round((doneCnt / totalCnt) * 100) : 0;
+      const isCollapsed = !!g.collapsed;
+
+      const pagesHtml = isCollapsed ? '' : `
+        <div class="page-list-wrap">
+          ${pages.map((p, pIdx) => {
+            const hrsStr = fmtHours(p.hours);
+            const badgeLabel = p.done
+              ? `완료 · ${hrsStr}`
+              : (p.tag ? `${p.tag} · ${hrsStr}` : hrsStr);
+            const badgeCls = getPageTagBadgeClass(p.tag, p.done);
+            return `
+              <div class="page-item ${p.done ? 'done' : ''}">
+                <div class="page-top">
+                  <div class="page-left">
+                    <div class="check-circle ${p.done ? 'checked' : ''}" onclick="togglePageDone(${idx}, ${pIdx})">${p.done ? '✓' : ''}</div>
+                    <div>
+                      <div class="page-title">${p.title}</div>
+                      ${p.memo ? `<div class="page-memo">${p.memo}</div>` : ''}
+                    </div>
+                  </div>
+                  <span class="badge ${badgeCls}">${badgeLabel}</span>
+                </div>
+                <div class="page-actions">
+                  <div class="stepper">
+                    <button onclick="adjPageHours(${idx}, ${pIdx}, -0.5)">-</button>
+                    <span>${hrsStr}</span>
+                    <button onclick="adjPageHours(${idx}, ${pIdx}, 0.5)">+</button>
+                  </div>
+                  <button class="btn-xs" onclick="openPageModal(${idx}, ${pIdx})">편집</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      return `
+        <div class="card goal-card" data-goal-idx="${idx}">
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="drag-handle" data-idx="${idx}" title="드래그하여 순서 변경">⋮⋮</span>
+              <div class="card-title">${g.title}</div>
+              <button class="btn-xs" onclick="openGoalModal(${idx})">편집</button>
+            </div>
+            <span class="badge b-blue">${pct}%</span>
+          </div>
+          ${g.subtitle ? `<div style="font-size:12px; color:var(--sub); margin-bottom:4px;">${g.subtitle}</div>` : ''}
+          <div class="page-summary-badges">
+            <span class="badge b-blue">${doneCnt}/${totalCnt}${unit} 완료</span>
+            <span class="badge b-sky">${remCnt}${unit} 남음</span>
+            <span class="badge b-purple">남은 예상 ${fmtHours(remHrs)}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="page-controls-bar">
+            <button class="btn-xs" onclick="toggleGoalCollapse(${idx})">${isCollapsed ? `목록 펼치기 (${totalCnt}${unit}) ▼` : '목록 접기 ▲'}</button>
+            <div style="display:flex; gap:5px;">
+              <button class="btn-xs" onclick="removeLastPage(${idx})">- ${unit} 빼기</button>
+              <button class="btn-xs" style="background:var(--action-bg); color:var(--action); border-color:transparent;" onclick="openPageModal(${idx}, -1)">+ ${unit} 추가</button>
+            </div>
+          </div>
+          ${pagesHtml}
         </div>
       `;
     } else {
@@ -1950,10 +2242,92 @@ function delGoalItem(gIdx, iIdx) {
   saveState(); renderProj();
 }
 
+function toggleGoalCollapse(gIdx) {
+  state.goals[gIdx].collapsed = !state.goals[gIdx].collapsed;
+  saveLocalOnly(); renderProj();
+}
+
+function removeLastPage(gIdx) {
+  const g = state.goals[gIdx];
+  if (!Array.isArray(g.pages) || g.pages.length === 0) return;
+  const removed = g.pages.pop();
+  saveState();
+  renderProj();
+  showToast(`'${removed.title}'이(가) 삭제되었습니다`);
+}
+
+function togglePageDone(gIdx, pIdx) {
+  const p = state.goals[gIdx].pages[pIdx];
+  p.done = !p.done;
+  saveState(); renderProj();
+}
+
+function adjPageHours(gIdx, pIdx, delta) {
+  const p = state.goals[gIdx].pages[pIdx];
+  const next = Math.max(0, Math.round(((Number(p.hours) || 0) + delta) * 10) / 10);
+  p.hours = next;
+  saveState(); renderProj();
+}
+
+function openPageModal(gIdx, pIdx) {
+  editPageGoalIdx = gIdx;
+  editPageItemIdx = pIdx;
+  const g = state.goals[gIdx];
+  const unit = g.unit || '장';
+  const delBtn = document.getElementById('p-del-btn');
+  if (pIdx >= 0) {
+    const p = g.pages[pIdx];
+    document.getElementById('p-modal-title').textContent = `${p.title} 편집`;
+    document.getElementById('p-title').value = p.title || '';
+    document.getElementById('p-hours').value = p.hours ?? 3;
+    document.getElementById('p-tag').value = p.tag || '';
+    document.getElementById('p-memo').value = p.memo || '';
+    delBtn.style.display = 'inline-block';
+  } else {
+    const nextNum = (g.pages || []).length + 1;
+    document.getElementById('p-modal-title').textContent = `새 ${unit} 추가`;
+    document.getElementById('p-title').value = `${nextNum}${unit}`;
+    document.getElementById('p-hours').value = g.defaultHr || 3;
+    document.getElementById('p-tag').value = '보통';
+    document.getElementById('p-memo').value = '';
+    delBtn.style.display = 'none';
+  }
+  document.getElementById('page-modal').classList.add('open');
+}
+
+function savePageItem() {
+  if (editPageGoalIdx < 0) return;
+  const g = state.goals[editPageGoalIdx];
+  if (!Array.isArray(g.pages)) g.pages = [];
+  const title = document.getElementById('p-title').value.trim() || `${g.pages.length + 1}${g.unit || '장'}`;
+  const hours = Math.max(0, Number(document.getElementById('p-hours').value) || 0);
+  const tag = document.getElementById('p-tag').value.trim();
+  const memo = document.getElementById('p-memo').value.trim();
+
+  if (editPageItemIdx >= 0) {
+    const existing = g.pages[editPageItemIdx];
+    g.pages[editPageItemIdx] = { title, hours, tag, memo, done: !!existing.done };
+  } else {
+    g.pages.push({ title, hours, tag, memo, done: false });
+    g.collapsed = false;
+  }
+  closeModal('page-modal');
+  saveState(); renderProj(); showToast('저장되었습니다');
+}
+
+function deletePageItem() {
+  if (editPageGoalIdx >= 0 && editPageItemIdx >= 0) {
+    state.goals[editPageGoalIdx].pages.splice(editPageItemIdx, 1);
+    closeModal('page-modal');
+    saveState(); renderProj(); showToast('삭제되었습니다');
+  }
+}
+
 function toggleGoalFields() {
   const type = document.getElementById('g-type').value;
   document.getElementById('g-progress-fields').style.display = type === 'progress' ? 'block' : 'none';
   document.getElementById('g-checklist-fields').style.display = type === 'checklist' ? 'block' : 'none';
+  document.getElementById('g-pages-fields').style.display = type === 'pages' ? 'block' : 'none';
 }
 
 function openGoalModal(idx) {
@@ -1970,6 +2344,10 @@ function openGoalModal(idx) {
     document.getElementById('g-subtitle').value = g.subtitle || '';
     document.getElementById('g-target-date').value = g.targetDate || '';
     document.getElementById('g-badge-text').value = g.badgeText || '';
+    document.getElementById('g-page-count').value = (g.type === 'pages' && Array.isArray(g.pages)) ? g.pages.length : 16;
+    document.getElementById('g-page-default-hr').value = g.defaultHr || 3;
+    document.getElementById('g-page-unit').value = g.unit || '장';
+    document.getElementById('g-page-subtitle').value = g.subtitle || '';
     delBtn.style.display = 'inline-block';
   } else {
     document.getElementById('g-modal-title').textContent = '새 목표 추가';
@@ -1981,6 +2359,10 @@ function openGoalModal(idx) {
     document.getElementById('g-subtitle').value = '';
     document.getElementById('g-target-date').value = '';
     document.getElementById('g-badge-text').value = '';
+    document.getElementById('g-page-count').value = 16;
+    document.getElementById('g-page-default-hr').value = 3;
+    document.getElementById('g-page-unit').value = '장';
+    document.getElementById('g-page-subtitle').value = '';
     delBtn.style.display = 'none';
   }
   toggleGoalFields();
@@ -2001,6 +2383,36 @@ function saveGoal() {
     obj.target = Math.max(1, Number(document.getElementById('g-target').value) || 1);
     obj.unit = document.getElementById('g-unit').value.trim() || '개';
     obj.subtitle = document.getElementById('g-subtitle').value.trim();
+  } else if (type === 'pages') {
+    const unit = document.getElementById('g-page-unit').value.trim() || '장';
+    const cnt = Math.min(100, Math.max(1, Number(document.getElementById('g-page-count').value) || 1));
+    const defHr = Math.max(0, Number(document.getElementById('g-page-default-hr').value) || 3);
+    obj.unit = unit;
+    obj.defaultHr = defHr;
+    obj.subtitle = document.getElementById('g-page-subtitle').value.trim();
+    if (existing && existing.type === 'pages' && Array.isArray(existing.pages)) {
+      let updatedPages = existing.pages.slice(0, cnt);
+      while (updatedPages.length < cnt) {
+        updatedPages.push({
+          title: `${updatedPages.length + 1}${unit}`,
+          hours: defHr,
+          tag: '보통',
+          memo: '',
+          done: false
+        });
+      }
+      obj.pages = updatedPages;
+      obj.collapsed = !!existing.collapsed;
+    } else {
+      obj.pages = Array.from({ length: cnt }, (_, i) => ({
+        title: `${i + 1}${unit}`,
+        hours: defHr,
+        tag: '보통',
+        memo: '',
+        done: false
+      }));
+      obj.collapsed = false;
+    }
   } else {
     obj.targetDate = document.getElementById('g-target-date').value;
     obj.badgeText = document.getElementById('g-badge-text').value.trim();
@@ -2369,6 +2781,36 @@ function removeSupp(val) {
   showToast(`'${val}' 목록에서 삭제됨`);
 }
 
+function openAdhdModal() {
+  document.getElementById('new-adhd-input').value = '';
+  document.getElementById('adhd-modal').classList.add('open');
+}
+
+function addCustomAdhd() {
+  const val = document.getElementById('new-adhd-input').value.trim();
+  if (!val) return;
+  if (!state.adhdList.includes(val)) state.adhdList.push(val);
+  state.days[state.currentDate].adhd = val;
+  closeModal('adhd-modal');
+  saveState(); renderHealth(); showToast(`'${val}' 추가 완료`);
+}
+
+function toggleAdhdEditMode() {
+  adhdEditMode = !adhdEditMode;
+  renderHealth();
+}
+
+function removeAdhd(val) {
+  state.adhdList = state.adhdList.filter(a => a !== val);
+  const day = state.days[state.currentDate];
+  if (day.adhd === val) {
+    day.adhd = state.adhdList.includes('없음/휴약') ? '없음/휴약' : (state.adhdList[0] || '없음');
+  }
+  saveState();
+  renderHealth();
+  showToast(`'${val}' 목록에서 삭제됨`);
+}
+
 function renderHealth() {
   ensureDay(state.currentDate);
   const day = state.days[state.currentDate];
@@ -2409,9 +2851,25 @@ function renderHealth() {
     return `<button class="chip ${day.supps.includes(s) ? 'on-blue' : ''}" onclick="toggleSupp('${safeVal}')">${s}</button>`;
   }).join('');
 
-  document.getElementById('adhd-chips').innerHTML = ADHD_LIST.map(a => `
-    <button class="chip ${day.adhd === a ? 'on-green' : ''}" onclick="setAdhd('${a}')">${a}</button>
-  `).join('');
+  const adhdEditBtn = document.getElementById('adhd-edit-btn');
+  const adhdEditHint = document.getElementById('adhd-edit-hint');
+  if (adhdEditMode) {
+    adhdEditBtn.textContent = '완료';
+    adhdEditBtn.classList.add('active-edit');
+    adhdEditHint.classList.add('show');
+  } else {
+    adhdEditBtn.textContent = '편집';
+    adhdEditBtn.classList.remove('active-edit');
+    adhdEditHint.classList.remove('show');
+  }
+
+  document.getElementById('adhd-chips').innerHTML = state.adhdList.map(a => {
+    const safeVal = a.replace(/'/g, "\\'");
+    if (adhdEditMode) {
+      return `<button class="chip edit-mode" onclick="removeAdhd('${safeVal}')">${a} <span class="chip-x">×</span></button>`;
+    }
+    return `<button class="chip ${day.adhd === a ? 'on-green' : ''}" onclick="setAdhd('${safeVal}')">${a}</button>`;
+  }).join('');
 
   document.getElementById('health-memo').value = day.memo || '';
 }
@@ -2432,7 +2890,7 @@ function saveHealthMemo() {
   saveState();
 }
 
-/* ==================== 4. 기록 달력 & 요일별 고정일정 ==================== */
+/* ==================== 4. 기록 달력 & 시간 비율 바 ==================== */
 function moveCalMonth(delta) {
   const dt = new Date(state.viewYear, state.viewMonth - 1 + delta, 1);
   state.viewYear = dt.getFullYear();
@@ -2491,20 +2949,85 @@ function renderCal() {
 
   const day = state.days[state.currentDate];
   const isRest = !!(day.restMode && day.restMode.active);
-  const wm = day.blocks.filter(b => b.type === 'work').reduce((a,b) => a + diffMin(b.start, b.end), 0);
-  const statusLine = isRest
-    ? `<span style="color:var(--ink); font-weight:800;">${day.restMode.title} 적용됨</span>${day.restMode.memo ? ` · 메모: ${day.restMode.memo}` : ''}`
-    : `고정일정: ${getFixedLabel(state.currentDate)} · 예정 실작업: ${fmtDur(wm)}`;
+  const prep = day.sleepPrep || '22:00';
+  const awakeMins = diffMin(day.wake || '12:00', prep);
+
+  let detailBodyHtml = '';
+  if (isRest) {
+    const checksStr = (day.restMode.checks && day.restMode.checks.length > 0)
+      ? day.restMode.checks.join(' · ')
+      : '';
+    detailBodyHtml = `
+      <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
+        기상 ${fmtAmp(day.wake)} / 수면 예정 ${fmtAmp(prep)}
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <span class="badge b-blue">${day.restMode.title}</span>
+        <span class="badge b-sky">총 각성 ${fmtDur(awakeMins)}</span>
+      </div>
+      <div class="day-ratio-wrap">
+        <div class="day-ratio-bar">
+          <div class="day-ratio-seg seg-restday"></div>
+        </div>
+        <div class="day-ratio-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--bar-work);"></span>휴식일 100%</span>
+        </div>
+      </div>
+      ${checksStr ? `<div style="font-size:12px; color:var(--sub); margin-bottom:4px;">회복 체크: ${checksStr}</div>` : ''}
+      ${day.restMode.memo ? `<div style="font-size:12px; color:var(--text); margin-bottom:8px;">메모: ${day.restMode.memo}</div>` : ''}
+    `;
+  } else {
+    const mins = { work: 0, fixed: 0, prep: 0, rest: 0 };
+    day.blocks.forEach(b => {
+      const dur = diffMin(b.start, b.end);
+      if (mins[b.type] !== undefined) mins[b.type] += dur;
+      else mins.work += dur;
+    });
+    const totalMins = mins.work + mins.fixed + mins.prep + mins.rest;
+
+    const segConfig = [
+      { key: 'work', label: '집중작업', cls: 'seg-work', color: 'var(--bar-work)' },
+      { key: 'fixed', label: '고정일정', cls: 'seg-fixed', color: 'var(--bar-fixed)' },
+      { key: 'prep', label: '준비·마무리', cls: 'seg-prep', color: 'var(--bar-prep)' },
+      { key: 'rest', label: '휴식', cls: 'seg-rest', color: 'var(--bar-rest)' }
+    ];
+
+    const barSegsHtml = totalMins > 0
+      ? segConfig.filter(s => mins[s.key] > 0).map(s => {
+          const pct = (mins[s.key] / totalMins) * 100;
+          return `<div class="day-ratio-seg ${s.cls}" style="width:${pct.toFixed(1)}%"></div>`;
+        }).join('')
+      : '';
+
+    const legendHtml = totalMins > 0
+      ? segConfig.filter(s => mins[s.key] > 0).map(s => {
+          const pct = Math.round((mins[s.key] / totalMins) * 100);
+          return `<span class="legend-item"><span class="legend-dot" style="background:${s.color};"></span>${s.label} <span class="legend-val">${fmtDur(mins[s.key])}</span> (${pct}%)</span>`;
+        }).join('')
+      : '<span class="legend-item">기록된 타임라인 블록이 없습니다</span>';
+
+    detailBodyHtml = `
+      <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
+        기상 ${fmtAmp(day.wake)} / 작업 시작 ${fmtAmp(day.start)}
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+        <span class="badge b-blue">순수 실작업 ${fmtDur(mins.work)}</span>
+        <span class="badge b-sky">총 기록 시간 ${fmtDur(totalMins)}</span>
+      </div>
+      <div class="day-ratio-wrap">
+        <div class="day-ratio-bar">${barSegsHtml}</div>
+        <div class="day-ratio-legend">${legendHtml}</div>
+      </div>
+    `;
+  }
 
   document.getElementById('cal-detail').innerHTML = `
-    <div class="card-head">
+    <div class="card-head" style="margin-bottom:6px;">
       <div class="card-title">${state.currentDate} (${DOW[getDow(state.currentDate)]})</div>
-      <button class="btn-sm" onclick="goEditToday()">이 날짜 편집하기</button>
+      <button class="btn-sm" onclick="goEditToday()">타임라인 보기</button>
     </div>
-    <div style="font-size:12px; color:var(--sub); margin-bottom:6px;">
-      ${statusLine}
-    </div>
-    <div style="font-size:12px; color:var(--text);">
+    ${detailBodyHtml}
+    <div style="font-size:12px; color:var(--sub); padding-top:8px; border-top:1px solid var(--surface);">
       복용: ${day.supps.join(', ') || '없음'} / ADHD약: ${day.adhd}
     </div>
   `;
@@ -2636,6 +3159,13 @@ function copyBriefing() {
         if (g.type === 'progress') {
           const pct = g.target > 0 ? Math.round((g.current / g.target) * 100) : 0;
           return `- ${g.title}: ${g.current}/${g.target}${g.unit || ''} (${pct}%)`;
+        } else if (g.type === 'pages') {
+          const pages = Array.isArray(g.pages) ? g.pages : [];
+          const doneCnt = pages.filter(p => p.done).length;
+          const totCnt = pages.length;
+          const pct = totCnt > 0 ? Math.round((doneCnt / totCnt) * 100) : 0;
+          const remHrs = pages.filter(p => !p.done).reduce((s, p) => s + (Number(p.hours) || 0), 0);
+          return `- ${g.title}: ${doneCnt}/${totCnt}${g.unit || '장'} 완료 (${pct}%), 남은 예상 ${fmtHours(remHrs)}`;
         } else {
           const doneCnt = (g.items || []).filter(i => i.done).length;
           const totCnt = (g.items || []).length;
