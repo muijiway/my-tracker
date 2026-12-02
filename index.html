@@ -35,6 +35,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 .goal-card.drop-above::before{top:-8px}.goal-card.drop-below::after{bottom:-8px}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .b-blue,.b-green{background:var(--action-bg);color:var(--action)}.b-purple{background:var(--surface);color:var(--sub)}.b-orange{background:var(--surface);color:var(--text)}.b-red{background:var(--coral-bg);color:var(--coral)}.b-sky{background:var(--sky-bg);color:var(--sky)}
+.btn-pass{background:#FFFFFF;border:1px solid var(--border);color:var(--sub);padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background .15s}
+.btn-pass:active{background:var(--surface)}
 .progress-bar{height:8px;background:var(--surface);border-radius:999px;overflow:hidden;margin:12px 0}
 .progress-fill{height:100%;background:var(--action);border-radius:999px;transition:width .25s ease}
 .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -58,13 +60,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 .time-readonly{font-size:15px;font-weight:800;color:var(--ink);padding-top:2px}
 .block-item{border:1px solid var(--border);border-radius:16px;padding:13px;margin-bottom:10px;background:var(--card)}
 .block-item.done{background:var(--surface);border-color:transparent;opacity:.78}
-.block-item.skipped{background:var(--surface);border-style:dashed;border-color:#D8D8E0;opacity:.68}
-.block-item.skipped .block-name,.block-item.skipped .block-time{text-decoration:line-through;color:var(--sub)}
 .block-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.block-left{display:flex;gap:11px;align-items:flex-start;flex:1}
+.block-top-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.block-left{display:flex;gap:11px;align-items:flex-start;flex:1;min-width:0}
 .check-circle{width:24px;height:24px;min-width:24px;border-radius:50%;border:1.5px solid #CFCFD8;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:900;color:#fff;margin-top:2px;transition:all .15s}
 .check-circle.checked{background:var(--action);border-color:var(--action)}
-.check-circle.skip-mark{background:#E5E5EA;border-color:#E5E5EA;color:var(--sub);font-size:11px}
 .block-name{font-size:14px;font-weight:800;color:var(--ink)}
 .block-item.done .block-name{text-decoration:line-through;color:var(--sub)}
 .block-time{font-size:12px;font-weight:600;color:var(--sub);margin-top:2px}
@@ -174,6 +174,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 .modal-bg.open{display:flex}
 .modal{background:var(--card);width:100%;max-width:420px;border-radius:24px;padding:20px;max-height:88vh;overflow-y:auto;box-shadow:0 16px 40px rgba(11,11,12,.14)}
 .modal h3{font-size:16px;font-weight:800;margin-bottom:12px;color:var(--ink)}
+.modal.sticky-modal{padding-top:0}
+.modal-sticky-head{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:18px 0 10px;z-index:6}
+.modal-sticky-head h3{margin-bottom:0}
+.icon-close-btn{width:32px;height:32px;border-radius:50%;border:none;background:var(--surface);color:var(--text);font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s}
+.icon-close-btn:active{background:#E5E5EA}
 .field{margin-bottom:10px}.field label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:5px}
 .field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink);background:var(--card);font-family:inherit}
 .file-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
@@ -307,8 +312,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
   <div class="btn-row" style="justify-content:flex-end;margin-top:14px"><button class="btn-sm" id="m-del-btn" style="color:var(--coral);display:none" onclick="deleteBlock()">삭제</button><button class="btn-sm" onclick="closeModal('block-modal')">취소</button><button class="btn-sm" style="background:var(--ink);color:#fff;border-color:var(--ink)" onclick="saveBlock()">저장</button></div>
 </div></div>
 
-<div class="modal-bg" id="fixed-modal"><div class="modal" id="fixed-modal-body">
-  <h3>요일별 고정 일정 설정</h3>
+<div class="modal-bg" id="fixed-modal"><div class="modal sticky-modal" id="fixed-modal-body">
+  <div class="modal-sticky-head">
+    <h3>요일별 고정 일정 설정</h3>
+    <button type="button" class="icon-close-btn" onclick="closeModal('fixed-modal')" aria-label="닫기">×</button>
+  </div>
   <div style="font-size:12px;color:var(--sub);margin-bottom:12px">요일마다 여러 개의 고정 일정을 추가할 수 있으며, 수정 시 오늘 타임라인에도 자동 반영됩니다.</div>
   <div id="fixed-editor-box" class="fixed-editor-box" style="display:none">
     <div style="font-size:13px;font-weight:800;color:var(--action);margin-bottom:10px" id="fixed-editor-title">월요일 고정 일정 편집</div>
@@ -321,7 +329,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
     <div class="btn-row" style="justify-content:flex-end"><button class="btn-sm" id="fx-del-btn" style="color:var(--coral);display:none" onclick="deleteFixedItem()">삭제</button><button class="btn-sm" onclick="cancelFixedEdit()">취소</button><button class="btn-sm" style="background:var(--ink);color:#fff;border-color:var(--ink)" onclick="saveFixedDay()">적용</button></div>
   </div>
   <div id="fixed-days-list"></div>
-  <div class="btn-row" style="justify-content:flex-end;margin-top:14px"><button class="btn-sm" onclick="closeModal('fixed-modal')">닫기</button></div>
 </div></div>
 
 <div class="modal-bg" id="rec-modal"><div class="modal">
@@ -531,15 +538,20 @@ function getFixedBriefingLabel(ds){
   return list.map(f=>`${(!isFixedNoTime(f)&&f.start)?fmtAmp(f.start)+' ':''}${f.short||f.name}`).join(', ');
 }
 
-/* 타임라인 자동 연쇄 계산 엔진 */
+/* 타임라인 자동 연쇄 계산 엔진 (자정 넘김·짧은 수면 완벽 대응) */
 function cascadeBlocksFrom(blocks, startIdx){
   if(!Array.isArray(blocks)||startIdx<0||startIdx>=blocks.length)return false;
-  let cursor=toMin(blocks[startIdx].end),overlapWarn=false;
+  const anchor=blocks[startIdx];
+  const originMin=toMin(anchor.start);
+  let cursor=originMin+Math.max(5,diffMin(anchor.start,anchor.end));
+  let overlapWarn=false;
   for(let j=startIdx+1;j<blocks.length;j++){
     const bj=blocks[j];
     if(bj.skipped)continue;
     if(bj.type==='fixed'){
-      if(cursor>toMin(bj.start))overlapWarn=true;
+      let fixedStart=toMin(bj.start);
+      if(fixedStart<originMin-180)fixedStart+=1440;
+      if(cursor>fixedStart)overlapWarn=true;
       break;
     }
     const dur=Math.max(15,diffMin(bj.start,bj.end));
@@ -552,8 +564,8 @@ function cascadeBlocksFrom(blocks, startIdx){
 
 function syncTimelineToWake(day, newWake){
   if(!day||!Array.isArray(day.blocks)||!day.blocks.length||!newWake)return false;
-  const firstIdx=day.blocks.findIndex(b=>!b.skipped);
-  if(firstIdx<0||day.blocks[firstIdx].type==='fixed')return false;
+  const firstIdx=day.blocks.findIndex(b=>!b.skipped&&b.type!=='fixed');
+  if(firstIdx<0)return false;
   const b=day.blocks[firstIdx],dur=Math.max(15,diffMin(b.start,b.end));
   b.start=newWake;b.end=fromMin(toMin(newWake)+dur);
   const warn=cascadeBlocksFrom(day.blocks,firstIdx);
@@ -566,9 +578,14 @@ function syncTimelineToWorkStart(day, newStart){
   if(!day||!Array.isArray(day.blocks)||!day.blocks.length||!newStart)return false;
   const wIdx=day.blocks.findIndex(b=>!b.skipped&&b.type==='work');
   if(wIdx<0)return false;
-  if(wIdx>0){
-    const prev=day.blocks[wIdx-1];
-    if(!prev.skipped&&prev.type!=='fixed'&&toMin(newStart)>toMin(prev.start))prev.end=newStart;
+  for(let p=wIdx-1;p>=0;p--){
+    const prev=day.blocks[p];
+    if(prev.skipped)continue;
+    if(prev.type!=='fixed'){
+      const gap=diffMin(prev.start,newStart);
+      if(gap>0&&gap<=720)prev.end=newStart;
+    }
+    break;
   }
   const w=day.blocks[wIdx],dur=Math.max(15,diffMin(w.start,w.end));
   w.start=newStart;w.end=fromMin(toMin(newStart)+dur);
@@ -593,7 +610,7 @@ function createDefaultBlocks(dateStr, wakeOverride){
   const blocks=[];
   const firstStart=toMin(timedList[0].start);
   let cursor=wakeMin;
-  const prepEnd=Math.min(wakeMin+90,firstStart);
+  const prepEnd=firstStart>wakeMin?Math.min(wakeMin+90,firstStart):wakeMin+90;
   if(prepEnd>cursor){
     blocks.push({name:'기상 후 회복·식사',type:'prep',start:fromMin(cursor),end:fromMin(prepEnd),memo:untimedNote||'물 마시기·영양제',done:false});
     cursor=prepEnd;
@@ -607,7 +624,7 @@ function createDefaultBlocks(dateStr, wakeOverride){
       blocks.push({name:'이동 및 휴식',type:'rest',start:fromMin(cursor),end:f.start,memo:'',done:false});
     }
     blocks.push({name:f.name,type:'fixed',fixedId:f.id,start:f.start,end:f.end,memo:f.memo||'',done:false});
-    cursor=eMin;
+    cursor=Math.max(cursor,eMin);
   });
   blocks.push({name:'식사 및 휴식',type:'rest',start:fromMin(cursor),end:fromMin(cursor+90),memo:'충분한 휴식',done:false});
   blocks.push({name:'집중 작업',type:'work',start:fromMin(cursor+90),end:fromMin(cursor+240),memo:'작업 정리 및 마무리',done:false});
@@ -637,7 +654,7 @@ function syncWeeklyFixedToDays(dow, updatedItem, removedItem){
       if(idx>=0){
         const b=day.blocks[idx];
         b.name=updatedItem.name;b.start=updatedItem.start;b.end=updatedItem.end;b.memo=updatedItem.memo||'';b.fixedId=updatedItem.id;b.customToday=false;
-        cascadeBlocksFrom(day.blocks,idx);
+        if(!b.skipped)cascadeBlocksFrom(day.blocks,idx);
       }else{
         const newBlock={name:updatedItem.name,type:'fixed',fixedId:updatedItem.id,start:updatedItem.start,end:updatedItem.end,memo:updatedItem.memo||'',done:false};
         let insertAt=day.blocks.findIndex(b=>toMin(b.start)>=toMin(newBlock.start));
@@ -783,7 +800,7 @@ function saveGoal(){
 }
 function deleteGoal(){if(editGoalIdx>=0){state.goals.splice(editGoalIdx,1);closeModal('goal-modal');saveState();renderProj();showToast('목표가 삭제되었습니다')}}
 
-/* 2. 일어났어 (타임라인 자동 연동 + 오늘만 변경/패스) */
+/* 2. 일어났어 (타임라인 자동 연동 + 오늘만 패스 숨김·시간 재연결) */
 function moveDate(delta){const[y,m,d]=state.currentDate.split('-').map(Number),dt=new Date(y,m-1,d+delta);state.currentDate=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;syncViewToCurrentDate();ensureDay(state.currentDate);saveLocalOnly();renderAll()}
 function setWakeNow(){
   const n=new Date(),t=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`,day=state.days[state.currentDate];
@@ -843,18 +860,15 @@ function renderToday(){
   const badgeMap={work:['집중작업','b-blue'],fixed:['고정일정','b-orange'],rest:['휴식','b-purple'],prep:['준비·마무리','b-sky']};
   let workMins=0,totalMins=0,lastActive=null;
   document.getElementById('blocks-wrap').innerHTML=day.blocks.map((b,i)=>{
+    if(b.skipped)return'';
     const dur=diffMin(b.start,b.end);
-    if(!b.skipped){totalMins+=dur;if(b.type==='work')workMins+=dur;lastActive=b}
-    const[bTxt,bCls]=b.skipped?['오늘 패스','b-purple']:(b.type==='fixed'&&b.customToday?['오늘 변경','b-blue']:(badgeMap[b.type]||['기타','b-blue']));
-    const actionsHtml=b.skipped
-      ?`<button class="btn-sm" style="background:var(--action-bg);color:var(--action);border-color:transparent" onclick="toggleSkipBlock(${i})">다시 살리기</button>`
-      :(b.type==='fixed'
-        ?`<button class="btn-sm" onclick="openBlockModal(${i},true)">오늘만 변경</button><button class="btn-sm" style="color:var(--coral)" onclick="toggleSkipBlock(${i})">오늘만 패스</button><button class="btn-sm" onclick="shiftBlock(${i},-15)">-15분</button><button class="btn-sm" onclick="shiftBlock(${i},15)">+15분</button><button class="btn-sm" onclick="shiftBlock(${i},30)">+30분</button>`
-        :`<button class="btn-sm" onclick="openBlockModal(${i},false)">편집</button><button class="btn-sm" onclick="shiftBlock(${i},-15)">-15분</button><button class="btn-sm" onclick="shiftBlock(${i},15)">+15분</button><button class="btn-sm" onclick="shiftBlock(${i},30)">+30분</button>`);
-    const circleHtml=b.skipped
-      ?`<div class="check-circle skip-mark" onclick="toggleSkipBlock(${i})" title="다시 살리기">–</div>`
-      :`<div class="check-circle ${b.done?'checked':''}" onclick="toggleBlock(${i})">${b.done?'✓':''}</div>`;
-    return`<div class="block-item ${b.done?'done':''} ${b.skipped?'skipped':''}"><div class="block-top"><div class="block-left">${circleHtml}<div><div class="block-name">${b.name}</div><div class="block-time">${fmtAmp(b.start)} ~ ${fmtAmp(b.end)} · ${fmtDur(dur)}</div>${b.memo?`<div class="block-memo">${b.memo}</div>`:''}</div></div><span class="badge ${bCls}">${bTxt}</span></div><div class="block-actions">${actionsHtml}</div></div>`;
+    totalMins+=dur;if(b.type==='work')workMins+=dur;lastActive=b;
+    const[bTxt,bCls]=(b.type==='fixed'&&b.customToday)?['오늘 변경','b-blue']:(badgeMap[b.type]||['기타','b-blue']);
+    const isFixed=b.type==='fixed';
+    const topRightHtml=isFixed
+      ?`<div class="block-top-right"><span class="badge ${bCls}">${bTxt}</span><button type="button" class="btn-pass" onclick="toggleSkipBlock(${i})">오늘만 패스</button></div>`
+      :`<span class="badge ${bCls}">${bTxt}</span>`;
+    return`<div class="block-item ${b.done?'done':''}"><div class="block-top"><div class="block-left"><div class="check-circle ${b.done?'checked':''}" onclick="toggleBlock(${i})">${b.done?'✓':''}</div><div><div class="block-name">${b.name}</div><div class="block-time">${fmtAmp(b.start)} ~ ${fmtAmp(b.end)} · ${fmtDur(dur)}</div>${b.memo?`<div class="block-memo">${b.memo}</div>`:''}</div></div>${topRightHtml}</div><div class="block-actions"><button class="btn-sm" onclick="openBlockModal(${i},${isFixed})">편집</button><button class="btn-sm" onclick="shiftBlock(${i},-15)">-15분</button><button class="btn-sm" onclick="shiftBlock(${i},15)">+15분</button><button class="btn-sm" onclick="shiftBlock(${i},30)">+30분</button></div></div>`;
   }).join('');
 
   document.getElementById('sum-work').textContent=fmtDur(workMins);
@@ -864,10 +878,32 @@ function renderToday(){
 
 function toggleBlock(i){const b=state.days[state.currentDate].blocks[i];if(b.skipped)return;b.done=!b.done;saveState();renderToday()}
 function toggleSkipBlock(i){
-  const b=state.days[state.currentDate].blocks[i];b.skipped=!b.skipped;
-  if(b.skipped)b.done=false;
+  const day=state.days[state.currentDate],blocks=day.blocks,b=blocks[i];
+  b.skipped=!b.skipped;
+  if(b.skipped){
+    b.done=false;
+    let prevIdx=-1;
+    for(let k=i-1;k>=0;k--){if(!blocks[k].skipped){prevIdx=k;break}}
+    if(prevIdx>=0)cascadeBlocksFrom(blocks,prevIdx);
+    else syncTimelineToWake(day,day.wake||'12:00');
+    const fw=blocks.find(x=>!x.skipped&&x.type==='work');
+    if(fw)day.start=fw.start;
+  }else{
+    cascadeBlocksFrom(blocks,i);
+  }
   saveState();renderAll();
-  showToast(b.skipped?'오늘 하루만 패스했습니다 (매주 고정일정은 유지됨)':'일정을 다시 살렸습니다');
+  showToast(b.skipped?'오늘 일정에서 패스하고 뒷 시간을 이어 붙였습니다 (달력에서 복구 가능)':'일정을 다시 살렸습니다');
+}
+function restoreSkippedFixed(ds,dow,fi,ev){
+  if(ev)ev.stopPropagation();
+  ensureDay(ds);
+  const day=state.days[ds],f=getFixedList(dow)[fi],mt=findMatchingFixedBlock(day,f);
+  if(mt&&mt.skipped){
+    mt.skipped=false;
+    const idx=day.blocks.indexOf(mt);
+    if(idx>=0)cascadeBlocksFrom(day.blocks,idx);
+    saveState();renderAll();showToast('패스한 일정을 다시 살렸습니다');
+  }
 }
 function shiftBlock(idx,delta){
   const blocks=state.days[state.currentDate].blocks,b=blocks[idx];
@@ -885,10 +921,10 @@ function openBlockModal(idx,todayOnly){
   document.getElementById('m-cascade').checked=true;
   document.getElementById('m-cascade-row').style.display=idx>=0?'flex':'none';
   if(idx>=0){
-    const b=blocks[idx];document.getElementById('modal-title').textContent=editBlockTodayOnly?'오늘만 일정 변경':'블록 편집';
+    const b=blocks[idx];document.getElementById('modal-title').textContent='블록 편집';
     document.getElementById('m-name').value=b.name;document.getElementById('m-type').value=b.type;document.getElementById('m-start').value=b.start;document.getElementById('m-end').value=b.end;document.getElementById('m-memo').value=b.memo||'';db.style.display='inline-block';
   }else{
-    const last=blocks[blocks.length-1],st=last?last.end:'14:00';
+    const act=blocks.filter(x=>!x.skipped),last=act[act.length-1],st=last?last.end:'14:00';
     document.getElementById('modal-title').textContent='블록 추가';document.getElementById('m-name').value='';document.getElementById('m-type').value='work';document.getElementById('m-start').value=st;document.getElementById('m-end').value=fromMin(toMin(st)+60);document.getElementById('m-memo').value='';db.style.display='none';
   }
   document.getElementById('block-modal').classList.add('open');
@@ -965,9 +1001,10 @@ function renderCal(){
     let tagHtml='';
     if(fl.length===1){
       const f=fl[0],st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(dObj,f),sk=!!(mt&&mt.skipped);
-      tagHtml=`<div class="cal-tag cal-tag-btn ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="openFixedDirect(${dow},0,event)">${f.short||f.name.slice(0,3)}</div>`;
+      const clickAttr=sk?`restoreSkippedFixed('${ds}',${dow},0,event)`:`openFixedDirect(${dow},0,event)`;
+      tagHtml=`<div class="cal-tag cal-tag-btn ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="${clickAttr}" title="${sk?'눌러서 다시 살리기':'일정 편집'}">${f.short||f.name.slice(0,3)}</div>`;
     }else if(fl.length===2){
-      tagHtml=`<div class="cal-tags-stack">`+fl.map((f,fi)=>{const st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(dObj,f),sk=!!(mt&&mt.skipped);return`<div class="cal-tag mini cal-tag-btn ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="openFixedDirect(${dow},${fi},event)">${f.short||f.name.slice(0,3)}</div>`}).join('')+`</div>`;
+      tagHtml=`<div class="cal-tags-stack">`+fl.map((f,fi)=>{const st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(dObj,f),sk=!!(mt&&mt.skipped),clickAttr=sk?`restoreSkippedFixed('${ds}',${dow},${fi},event)`:`openFixedDirect(${dow},${fi},event)`;return`<div class="cal-tag mini cal-tag-btn ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="${clickAttr}" title="${sk?'눌러서 다시 살리기':'일정 편집'}">${f.short||f.name.slice(0,3)}</div>`}).join('')+`</div>`;
     }else if(fl.length>=3){
       tagHtml=`<div class="cal-dots-row" onclick="openFixedDayList(${dow},event)">`+fl.map(f=>`<span class="cal-mini-dot" style="background:${getFixedColorStyle(f.color).dot}"></span>`).join('')+`</div>`;
     }
@@ -984,7 +1021,8 @@ function renderCal(){
   const pills=cfl.map((f,fi)=>{
     const st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(day,f),sk=!!(mt&&mt.skipped),dsStart=(mt&&mt.start)?mt.start:f.start;
     const tp=sk?' 패스':((!isFixedNoTime(f)&&dsStart)?` ${fmtAmp(dsStart)}`:'');
-    return`<button type="button" class="cal-detail-fixed-pill ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="openFixedDirect(${cd},${fi},event)">${f.short||f.name}${tp}</button>`;
+    const clickAttr=sk?`restoreSkippedFixed('${state.currentDate}',${cd},${fi},event)`:`openFixedDirect(${cd},${fi},event)`;
+    return`<button type="button" class="cal-detail-fixed-pill ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="${clickAttr}" title="${sk?'눌러서 일정 다시 살리기':'눌러서 일정 편집'}">${f.short||f.name}${tp}</button>`;
   }).join('');
 
   const isRest=!!(day.restMode&&day.restMode.active),prep=day.sleepPrep||'22:00',awakeMins=diffMin(day.wake||'12:00',prep);
