@@ -292,7 +292,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 
 <div class="modal-bg" id="goal-modal"><div class="modal">
   <h3 id="g-modal-title">목표 추가</h3>
-  <div class="field"><label>목표 유형</label><select id="g-type" onchange="toggleGoalFields()"><option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option><option value="checklist">체크리스트형 (예: 일정 준비, 피드백)</option><option value="pages">장면·페이지별 시간형 (그림책·웹툰 등)</option><option value="webnovel">웹소설 회차·글자수형 (1화 5,000자 기준)</option></select></div>
+  <div class="field"><label>목표 유형</label><select id="g-type" onchange="toggleGoalFields()"><option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option><option value="checklist">체크리스트형 (예: 일정 준비, 피드백)</option><option value="pages">장면·페이지별 시간형 (그림책·웹툰·크로키 등)</option><option value="webnovel">웹소설 회차·글자수형 (1화 5,000자 기준)</option></select></div>
   <div class="field"><label>목표 제목</label><input type="text" id="g-title" placeholder="예: 새 프로젝트 집필"></div>
   <div id="g-progress-fields"><div class="time-grid"><div class="field"><label>현재 수치</label><input type="number" id="g-current" value="0" min="0"></div><div class="field"><label>목표 수치</label><input type="number" id="g-target" value="80" min="1"></div></div><div class="field"><label>단위</label><input type="text" id="g-unit" placeholder="예: 매, 장, 시간, 회" value="매"></div><div class="field"><label>부제 / 설명 (선택)</label><input type="text" id="g-subtitle" placeholder="예: 분량 기준이나 간단한 메모"></div></div>
   <div id="g-checklist-fields" style="display:none"><div class="field"><label>D-Day 기준 날짜 (선택)</label><input type="date" id="g-target-date"></div><div class="field"><label>배지 문구 (D-Day 미입력 시 표시)</label><input type="text" id="g-badge-text" placeholder="예: 진행 중, 피드백 대기"></div></div>
