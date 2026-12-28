@@ -134,7 +134,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 .cal-tags-stack{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px;width:100%}
 .cal-tag.mini{font-size:8px;padding:.5px 4px;margin-top:0;line-height:1.3}
 .cal-tag.is-skipped,.cal-detail-fixed-pill.is-skipped{text-decoration:line-through;opacity:.55}
+.cal-tag.is-rest-disabled,.cal-detail-fixed-pill.is-rest-disabled{opacity:.42!important;pointer-events:none;cursor:default}
 .cal-dots-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;margin-top:4px;padding:2px 3px;border-radius:999px;cursor:pointer}
+.cal-dots-row.is-rest-disabled{opacity:.35!important;pointer-events:none;cursor:default}
 .cal-mini-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .t-rest{background:var(--action-bg);color:var(--action)}.t-hr{color:var(--action);font-size:10px;font-weight:800;margin-top:2px}
 .cal-detail-fixed-pill{border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s,transform .1s;font-family:inherit}
@@ -227,7 +229,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
     <div id="blocks-wrap"></div>
     <div class="summary-grid">
       <div class="sum-box"><div class="sum-label">순수 실작업</div><div class="sum-val" id="sum-work" style="color:var(--action)">0시간</div></div>
-      <div class="sum-box"><div class="sum-label">총 각성 시간</div><div class="sum-val" id="sum-awake">0시간</div></div>
+      <div class="sum-box"><div class="sum-label">총 활동 시간</div><div class="sum-val" id="sum-awake">0시간</div></div>
       <div class="sum-box"><div class="sum-label">종료 예상</div><div class="sum-val" id="sum-end">-</div></div>
     </div>
     <button class="btn-dashed" onclick="openBlockModal(-1)">+ 블록 직접 추가</button>
@@ -240,10 +242,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
       <div class="time-box"><label>실제 기상 시각</label><input type="time" id="rest-wake-input" onchange="updateRestTimes()"></div>
       <div class="time-box"><label>수면 예정 시각</label><input type="time" id="rest-sleep-input" onchange="updateRestTimes()"></div>
     </div>
-    <div class="rest-summary-row">
-      <div class="rest-sum-box"><div class="rest-sum-lbl">오늘 예상 각성 시간</div><div class="rest-sum-val" id="rest-awake-val">10시간</div></div>
-      <div class="rest-sum-box"><div class="rest-sum-lbl">예상 입면 (+30분)</div><div class="rest-sum-val" id="rest-fall-val">오후 10:30</div></div>
-    </div>
+    <div class="awake-banner" style="margin:10px 0 16px"><span class="awake-banner-label">예상 입면 (+30분)</span><span class="awake-banner-val" id="rest-fall-val">오후 10:30</span></div>
     <div style="margin-bottom:14px">
       <div class="card-head" style="margin-bottom:2px"><div><div style="font-size:13px;font-weight:800;color:var(--ink)">오늘의 회복 체크</div><div style="font-size:11px;color:var(--sub);margin-top:2px">잘 쉬고 있는 나를 가볍게 기록해 보세요</div></div><div style="display:flex;gap:5px"><button class="btn-xs" id="rest-check-edit-btn" onclick="toggleRestCheckEditMode()">편집</button><button class="btn-xs" onclick="openRestCheckModal()">+ 추가</button></div></div>
       <div class="edit-hint" id="rest-check-edit-hint">삭제할 항목의 × 버튼을 눌러 목록에서 뺄 수 있어요</div>
@@ -256,7 +255,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 <div id="tab-health" class="tab-panel">
   <div class="card">
     <div class="card-head" style="margin-bottom:4px"><div><div class="card-title">수면 계산기</div><div class="card-sub">30분 뒤 입면 기준으로 최적 기상 시각을 계산합니다</div></div><span class="badge b-blue" id="health-date-label">12/02</span></div>
-    <div class="awake-banner"><span class="awake-banner-label">오늘 총 각성 시간</span><span class="awake-banner-val" id="sleep-awake-val">10시간</span></div>
+    <div class="awake-banner"><span class="awake-banner-label">오늘 총 활동 시간</span><span class="awake-banner-val" id="sleep-awake-val">10시간</span></div>
     <button class="btn-dark-full" onclick="setSleepPrepNow()">지금 잘 준비 (30분 뒤 입면 기준 계산)</button>
     <div class="time-grid">
       <div class="time-box"><label>잘 준비 시각</label><input type="time" id="sleep-prep-input" onchange="updateSleepPrep()"></div>
@@ -292,7 +291,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 
 <div class="modal-bg" id="goal-modal"><div class="modal">
   <h3 id="g-modal-title">목표 추가</h3>
-  <div class="field"><label>목표 유형</label><select id="g-type" onchange="toggleGoalFields()"><option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option><option value="checklist">체크리스트형 (예: 일정 준비, 피드백)</option><option value="pages">장면·페이지별 시간형 (그림책·웹툰·크로키 등)</option><option value="webnovel">웹소설 회차·글자수형 (1화 5,000자 기준)</option></select></div>
+  <div class="field"><label>목표 유형</label><select id="g-type" onchange="toggleGoalFields()"><option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option><option value="checklist">체크리스트형 (예: 일정 준비, 피드백)</option><option value="pages">장면·페이지별 시간형 (그림책·웹툰 등)</option><option value="webnovel">웹소설 회차·글자수형 (1화 5,000자 기준)</option></select></div>
   <div class="field"><label>목표 제목</label><input type="text" id="g-title" placeholder="예: 새 프로젝트 집필"></div>
   <div id="g-progress-fields"><div class="time-grid"><div class="field"><label>현재 수치</label><input type="number" id="g-current" value="0" min="0"></div><div class="field"><label>목표 수치</label><input type="number" id="g-target" value="80" min="1"></div></div><div class="field"><label>단위</label><input type="text" id="g-unit" placeholder="예: 매, 장, 시간, 회" value="매"></div><div class="field"><label>부제 / 설명 (선택)</label><input type="text" id="g-subtitle" placeholder="예: 분량 기준이나 간단한 메모"></div></div>
   <div id="g-checklist-fields" style="display:none"><div class="field"><label>D-Day 기준 날짜 (선택)</label><input type="date" id="g-target-date"></div><div class="field"><label>배지 문구 (D-Day 미입력 시 표시)</label><input type="text" id="g-badge-text" placeholder="예: 진행 중, 피드백 대기"></div></div>
@@ -442,7 +441,19 @@ function normalizeState(){
   if(!state.currentDate||!/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate))state.currentDate=getTodayDateStr();
   if(!state.viewYear||!state.viewMonth)syncViewToCurrentDate();
 }
-function loadState(){loadSyncCfg();try{const r=localStorage.getItem(STORAGE_KEY);if(r)state=Object.assign(state,JSON.parse(r))}catch(e){}normalizeState();ensureDay(state.currentDate);updateSaveIndicator()}
+function fillMissingPastDaysAsRest(){
+  const todayStr=getTodayDateStr();
+  const keys=Object.keys(state.days||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+  if(!keys.length)return;
+  let[y,m,d]=keys[0].split('-').map(Number),guard=0;
+  while(guard++<400){
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    if(ds>=todayStr)break;
+    if(!state.days[ds]){ensureDay(ds);state.days[ds].restMode.active=true}
+    const nx=new Date(y,m-1,d+1);y=nx.getFullYear();m=nx.getMonth()+1;d=nx.getDate();
+  }
+}
+function loadState(){loadSyncCfg();try{const r=localStorage.getItem(STORAGE_KEY);if(r)state=Object.assign(state,JSON.parse(r))}catch(e){}normalizeState();state.currentDate=getTodayDateStr();syncViewToCurrentDate();fillMissingPastDaysAsRest();ensureDay(state.currentDate);updateSaveIndicator()}
 function saveLocalOnly(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}updateSaveIndicator()}
 function saveState(skipCloud){
   state.lastSaved=getNowTimeStr();state.updatedAt=Date.now();saveLocalOnly();
@@ -487,7 +498,7 @@ async function pullFromCloud(silent,forceOverwrite){
     if(res.status===401)throw new Error('AUTH_FAIL');if(!res.ok)throw new Error('PULL_FAIL');
     const gist=await res.json(),fo=gist.files&&gist.files[GIST_FILENAME];if(!fo||!fo.content)throw new Error('EMPTY_FILE');
     const cs=JSON.parse(fo.content),ct=typeof cs.updatedAt==='number'?cs.updatedAt:0,lt=typeof state.updatedAt==='number'?state.updatedAt:0;lastCloudCheckAt=Date.now();
-    if(forceOverwrite||ct>lt){state=Object.assign(state,cs);normalizeState();ensureDay(state.currentDate);saveLocalOnly();renderAll();if(!silent)showToast('클라우드에서 최신 기록을 불러왔습니다!')}
+    if(forceOverwrite||ct>lt){const keepDate=forceOverwrite?getTodayDateStr():state.currentDate;state=Object.assign(state,cs);normalizeState();state.currentDate=keepDate;syncViewToCurrentDate();fillMissingPastDaysAsRest();ensureDay(state.currentDate);saveLocalOnly();renderAll();if(!silent)showToast('클라우드에서 최신 기록을 불러왔습니다!')}
     else if(lt>ct){isSyncing=false;await pushToCloud(silent);if(!silent)showToast('현재 기기의 최신 기록을 클라우드에 반영했습니다!');return true}
     else{updateSaveIndicator();if(!silent)showToast('이미 최신 상태입니다!')}
     return true;
@@ -684,7 +695,7 @@ function switchTab(id,btn){document.querySelectorAll('.tab-panel').forEach(p=>p.
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
 
 /* 1. 진행표 */
-function calcDDay(tgt){if(!tgt)return'';const diff=Math.round((new Date(tgt+'T00:00:00')-new Date(state.currentDate+'T00:00:00'))/864e5);return diff>0?`D-${diff}`:(diff===0?'D-Day!':`D+${Math.abs(diff)}`)}
+function calcDDay(tgt){if(!tgt)return'';const diff=Math.round((new Date(tgt+'T00:00:00')-new Date(getTodayDateStr()+'T00:00:00'))/864e5);return diff>0?`D-${diff}`:(diff===0?'D-Day!':`D+${Math.abs(diff)}`)}
 function getPageTagBadgeClass(tag,done){if(done)return'b-blue';const t=(tag||'').trim();if(!t)return'b-purple';if(t.includes('어려움')||t.includes('중요')||t.includes('마감')||t.includes('피날레')||t.includes('마지막'))return'b-red';if(t.includes('보통')||t.includes('쉬움'))return'b-sky';return'b-blue'}
 
 function renderProj(){
@@ -850,7 +861,7 @@ function renderToday(){
 
   if(isRest){
     const prep=day.sleepPrep||'22:00';document.getElementById('rest-wake-input').value=day.wake;document.getElementById('rest-sleep-input').value=prep;
-    document.getElementById('rest-awake-val').textContent=fmtDur(diffMin(day.wake||'12:00',prep));document.getElementById('rest-fall-val').textContent=fmtAmp(fromMin(toMin(prep)+30));
+    document.getElementById('rest-fall-val').textContent=fmtAmp(fromMin(toMin(prep)+30));
     const eb=document.getElementById('rest-check-edit-btn'),eh=document.getElementById('rest-check-edit-hint');
     eb.textContent=restCheckEditMode?'완료':'편집';eb.classList.toggle('active-edit',restCheckEditMode);eh.classList.toggle('show',restCheckEditMode);
     document.getElementById('rest-check-chips').innerHTML=state.restCheckList.map(it=>{const sv=it.replace(/'/g,"\\'");return restCheckEditMode?`<button class="chip edit-mode" onclick="removeRestCheck('${sv}')">${it} <span class="chip-x">×</span></button>`:`<button class="chip ${day.restMode.checks.includes(it)?'on-green':''}" onclick="toggleRestCheck('${sv}')">${day.restMode.checks.includes(it)?'✓ ':''}${it}</button>`}).join('');
@@ -997,16 +1008,16 @@ function renderCal(){
   const fd=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
   let html=DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('')+'<div></div>'.repeat(fd);
   for(let d=1;d<=dim;d++){
-    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,dow=getDow(ds),sel=ds===state.currentDate,fl=getFixedList(dow),dObj=state.days[ds];
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,dow=getDow(ds),sel=ds===state.currentDate,fl=getFixedList(dow),dObj=state.days[ds],isRestDay=!!(dObj&&dObj.restMode&&dObj.restMode.active);
     let tagHtml='';
     if(fl.length===1){
-      const f=fl[0],st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(dObj,f),sk=!!(mt&&mt.skipped);
-      const clickAttr=sk?`restoreSkippedFixed('${ds}',${dow},0,event)`:`openFixedDirect(${dow},0,event)`;
-      tagHtml=`<div class="cal-tag cal-tag-btn ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="${clickAttr}" title="${sk?'눌러서 다시 살리기':'일정 편집'}">${f.short||f.name.slice(0,3)}</div>`;
+      const f=fl[0],st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(dObj,f),sk=isRestDay||!!(mt&&mt.skipped);
+      const clickAttr=isRestDay?'':`onclick="${sk?`restoreSkippedFixed('${ds}',${dow},0,event)`:`openFixedDirect(${dow},0,event)`}"`;
+      tagHtml=`<div class="cal-tag ${isRestDay?'is-skipped is-rest-disabled':`cal-tag-btn ${sk?'is-skipped':''}`}" style="background:${st.bg};color:${st.fg}" ${clickAttr} title="${isRestDay?'휴식일 비활성화':(sk?'눌러서 다시 살리기':'일정 편집')}">${f.short||f.name.slice(0,3)}</div>`;
     }else if(fl.length===2){
-      tagHtml=`<div class="cal-tags-stack">`+fl.map((f,fi)=>{const st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(dObj,f),sk=!!(mt&&mt.skipped),clickAttr=sk?`restoreSkippedFixed('${ds}',${dow},${fi},event)`:`openFixedDirect(${dow},${fi},event)`;return`<div class="cal-tag mini cal-tag-btn ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="${clickAttr}" title="${sk?'눌러서 다시 살리기':'일정 편집'}">${f.short||f.name.slice(0,3)}</div>`}).join('')+`</div>`;
+      tagHtml=`<div class="cal-tags-stack">`+fl.map((f,fi)=>{const st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(dObj,f),sk=isRestDay||!!(mt&&mt.skipped),clickAttr=isRestDay?'':`onclick="${sk?`restoreSkippedFixed('${ds}',${dow},${fi},event)`:`openFixedDirect(${dow},${fi},event)`}"`;return`<div class="cal-tag mini ${isRestDay?'is-skipped is-rest-disabled':`cal-tag-btn ${sk?'is-skipped':''}`}" style="background:${st.bg};color:${st.fg}" ${clickAttr} title="${isRestDay?'휴식일 비활성화':(sk?'눌러서 다시 살리기':'일정 편집')}">${f.short||f.name.slice(0,3)}</div>`}).join('')+`</div>`;
     }else if(fl.length>=3){
-      tagHtml=`<div class="cal-dots-row" onclick="openFixedDayList(${dow},event)">`+fl.map(f=>`<span class="cal-mini-dot" style="background:${getFixedColorStyle(f.color).dot}"></span>`).join('')+`</div>`;
+      tagHtml=`<div class="cal-dots-row ${isRestDay?'is-rest-disabled':''}" ${isRestDay?'':`onclick="openFixedDayList(${dow},event)"`}>`+fl.map(f=>`<span class="cal-mini-dot" style="background:${getFixedColorStyle(f.color).dot}"></span>`).join('')+`</div>`;
     }
     let hrHtml='';
     if(dObj){
@@ -1017,19 +1028,19 @@ function renderCal(){
   }
   document.getElementById('cal-grid').innerHTML=html;
 
-  const day=state.days[state.currentDate],cd=getDow(state.currentDate),cfl=getFixedList(cd);
+  const day=state.days[state.currentDate],cd=getDow(state.currentDate),cfl=getFixedList(cd),isRest=!!(day.restMode&&day.restMode.active);
   const pills=cfl.map((f,fi)=>{
-    const st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(day,f),sk=!!(mt&&mt.skipped),dsStart=(mt&&mt.start)?mt.start:f.start;
-    const tp=sk?' 패스':((!isFixedNoTime(f)&&dsStart)?` ${fmtAmp(dsStart)}`:'');
-    const clickAttr=sk?`restoreSkippedFixed('${state.currentDate}',${cd},${fi},event)`:`openFixedDirect(${cd},${fi},event)`;
-    return`<button type="button" class="cal-detail-fixed-pill ${sk?'is-skipped':''}" style="background:${st.bg};color:${st.fg}" onclick="${clickAttr}" title="${sk?'눌러서 일정 다시 살리기':'눌러서 일정 편집'}">${f.short||f.name}${tp}</button>`;
+    const st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(day,f),sk=isRest||!!(mt&&mt.skipped),dsStart=(mt&&mt.start)?mt.start:f.start;
+    const tp=isRest?'':(sk?' 패스':((!isFixedNoTime(f)&&dsStart)?` ${fmtAmp(dsStart)}`:''));
+    const clickAttr=isRest?'disabled':`onclick="${sk?`restoreSkippedFixed('${state.currentDate}',${cd},${fi},event)`:`openFixedDirect(${cd},${fi},event)`}"`;
+    return`<button type="button" class="cal-detail-fixed-pill ${sk?'is-skipped':''} ${isRest?'is-rest-disabled':''}" style="background:${st.bg};color:${st.fg}" ${clickAttr} title="${isRest?'휴식일 비활성화':(sk?'눌러서 일정 다시 살리기':'눌러서 일정 편집')}">${f.short||f.name}${tp}</button>`;
   }).join('');
 
-  const isRest=!!(day.restMode&&day.restMode.active),prep=day.sleepPrep||'22:00',awakeMins=diffMin(day.wake||'12:00',prep);
+  const prep=day.sleepPrep||'22:00';
   let body='';
   if(isRest){
     const cs=(day.restMode.checks&&day.restMode.checks.length)?day.restMode.checks.join(' · '):'';
-    body=`<div style="font-size:12px;color:var(--sub);margin-bottom:10px">기상 ${fmtAmp(day.wake)} / 수면 예정 ${fmtAmp(prep)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"><span class="badge b-blue">${day.restMode.title}</span><span class="badge b-sky">총 각성 ${fmtDur(awakeMins)}</span></div><div class="day-ratio-wrap"><div class="day-ratio-bar"><div class="day-ratio-seg seg-restday"></div></div><div class="day-ratio-legend"><span class="legend-item"><span class="legend-dot" style="background:var(--bar-work)"></span>휴식일 100%</span></div></div>${cs?`<div style="font-size:12px;color:var(--sub);margin-bottom:4px">회복 체크: ${cs}</div>`:''}${day.restMode.memo?`<div style="font-size:12px;color:var(--text);margin-bottom:8px">메모: ${day.restMode.memo}</div>`:''}`;
+    body=`<div style="font-size:12px;color:var(--sub);margin-bottom:10px">기상 ${fmtAmp(day.wake)} / 수면 예정 ${fmtAmp(prep)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"><span class="badge b-blue">${day.restMode.title}</span></div><div class="day-ratio-wrap"><div class="day-ratio-bar"><div class="day-ratio-seg seg-restday"></div></div><div class="day-ratio-legend"><span class="legend-item"><span class="legend-dot" style="background:var(--bar-work)"></span>휴식일 100%</span></div></div>${cs?`<div style="font-size:12px;color:var(--sub);margin-bottom:4px">회복 체크: ${cs}</div>`:''}${day.restMode.memo?`<div style="font-size:12px;color:var(--text);margin-bottom:8px">메모: ${day.restMode.memo}</div>`:''}`;
   }else{
     const mins={work:0,fixed:0,prep:0,rest:0};
     day.blocks.filter(b=>!b.skipped).forEach(b=>{const dur=diffMin(b.start,b.end);if(mins[b.type]!==undefined)mins[b.type]+=dur;else mins.work+=dur});
@@ -1102,7 +1113,7 @@ function deleteFixedItem(){
 function copyTextSafe(txt,msg){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast(msg)}catch(e){if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>showToast(msg))}document.body.removeChild(ta)}
 function copyBriefing(){
   const day=state.days[state.currentDate],act=day.blocks.filter(b=>!b.skipped),wm=act.filter(b=>b.type==='work').reduce((a,b)=>a+diffMin(b.start,b.end),0),tm=act.reduce((a,b)=>a+diffMin(b.start,b.end),0);
-  const prep=day.sleepPrep||'22:00',fm=toMin(prep)+30,am=diffMin(day.wake||'12:00',prep),isRest=!!(day.restMode&&day.restMode.active);
+  const prep=day.sleepPrep||'22:00',fm=toMin(prep)+30,isRest=!!(day.restMode&&day.restMode.active);
   const gl=state.goals.length?state.goals.map(g=>{
     if(g.type==='progress')return`- ${g.title}: ${g.current}/${g.target}${g.unit||''} (${g.target>0?Math.round((g.current/g.target)*100):0}%)`;
     if(g.type==='pages'){const ps=g.pages||[],dc=ps.filter(p=>p.done).length,rh=ps.filter(p=>!p.done).reduce((s,p)=>s+(Number(p.hours)||0),0);return`- ${g.title}: ${dc}/${ps.length}${g.unit||'장'} 완료 (${ps.length?Math.round((dc/ps.length)*100):0}%), 남은 예상 ${fmtHours(rh)}`}
@@ -1110,15 +1121,15 @@ function copyBriefing(){
     const it=g.items||[];return`- ${g.title}: ${it.filter(i=>i.done).length}/${it.length} 완료`;
   }):['- 등록된 목표 없음'];
   const tl=isRest
-    ?[`2) 오늘(${state.currentDate} ${DOW[getDow(state.currentDate)]}) 휴식일 기록:`,`- 모드: ${day.restMode.title} (ON)`,`- 기상: ${fmtAmp(day.wake)} / 수면 예정: ${fmtAmp(prep)} (예상 입면 ${fmtAmp(fromMin(fm))})`,`- 총 각성 시간: ${fmtDur(am)}`,`- 휴식 회복 체크: ${day.restMode.checks.length?day.restMode.checks.join(', '):'없음'}`,day.restMode.memo?`- 메모: ${day.restMode.memo}`:''].filter(Boolean)
-    :[`2) 오늘(${state.currentDate} ${DOW[getDow(state.currentDate)]}) 타임라인:`,`- 고정일정: ${getFixedBriefingLabel(state.currentDate)}`,`- 기상: ${fmtAmp(day.wake)} / 작업 시작: ${fmtAmp(day.start)}`,`- 순수 실작업: ${fmtDur(wm)} / 총 기록 시간: ${fmtDur(tm)}`,...day.blocks.map(b=>`  [${b.skipped?'패스':(b.done?'완료':'예정')}] ${b.name} (${fmtAmp(b.start)}~${fmtAmp(b.end)})`)];
+    ?[`2) 오늘(${state.currentDate} ${DOW[getDow(state.currentDate)]}) 휴식일 기록:`,`- 모드: ${day.restMode.title} (ON)`,`- 기상: ${fmtAmp(day.wake)} / 수면 예정: ${fmtAmp(prep)} (예상 입면 ${fmtAmp(fromMin(fm))})`,`- 휴식 회복 체크: ${day.restMode.checks.length?day.restMode.checks.join(', '):'없음'}`,day.restMode.memo?`- 메모: ${day.restMode.memo}`:''].filter(Boolean)
+    :[`2) 오늘(${state.currentDate} ${DOW[getDow(state.currentDate)]}) 타임라인:`,`- 고정일정: ${getFixedBriefingLabel(state.currentDate)}`,`- 기상: ${fmtAmp(day.wake)} / 작업 시작: ${fmtAmp(day.start)}`,`- 순수 실작업: ${fmtDur(wm)} / 총 활동 시간: ${fmtDur(tm)}`,...day.blocks.map(b=>`  [${b.skipped?'패스':(b.done?'완료':'예정')}] ${b.name} (${fmtAmp(b.start)}~${fmtAmp(b.end)})`)];
   copyTextSafe([`[My Tracker 현황 브리핑]`,`1) 진행표 목표:`,...gl,...tl,`3) 수면 및 컨디션:`,`- 잘 준비: ${fmtAmp(prep)} (예상 입면 ${fmtAmp(fromMin(fm))})`,`- 컨디션 모드: ${day.recMode.active?day.recMode.title+' (ON)':'OFF'}`,`- 영양제: ${day.supps.join(', ')||'없음'}`,`- ADHD 약: ${day.adhd}`,day.memo?`- 메모: ${day.memo}`:''].filter(Boolean).join('\n'),'브리핑 복사 완료!');
 }
 function openBackup(){document.getElementById('backup-text').value=JSON.stringify(state);updateSyncModalUI();document.getElementById('backup-modal').classList.add('open')}
 function copyBackup(){copyTextSafe(document.getElementById('backup-text').value,'백업 코드 복사 완료!')}
-function restoreBackup(){try{const p=JSON.parse(document.getElementById('backup-text').value);if(p&&p.days){state=Object.assign(state,p);normalizeState();saveState();renderAll();closeModal('backup-modal');showToast('데이터 복원 완료!')}else showToast('올바른 백업 코드가 아닙니다')}catch(e){showToast('올바른 백업 코드가 아닙니다')}}
+function restoreBackup(){try{const p=JSON.parse(document.getElementById('backup-text').value);if(p&&p.days){state=Object.assign(state,p);normalizeState();state.currentDate=getTodayDateStr();syncViewToCurrentDate();fillMissingPastDaysAsRest();ensureDay(state.currentDate);saveState();renderAll();closeModal('backup-modal');showToast('데이터 복원 완료!')}else showToast('올바른 백업 코드가 아닙니다')}catch(e){showToast('올바른 백업 코드가 아닙니다')}}
 function downloadBackupFile(){saveLocalOnly();const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`my_tracker_backup_${new Date().toISOString().slice(0,10).replace(/-/g,'')}.json`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);showToast('백업 파일(.json)이 저장되었습니다!')}
-function importBackupFile(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const p=JSON.parse(e.target.result);if(p&&p.days){state=Object.assign(state,p);normalizeState();saveState();renderAll();closeModal('backup-modal');showToast('파일에서 복원 완료!')}else showToast('올바른 백업 파일이 아닙니다')}catch(err){showToast('파일을 읽을 수 없습니다')}};r.readAsText(f);ev.target.value=''}
+function importBackupFile(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const p=JSON.parse(e.target.result);if(p&&p.days){state=Object.assign(state,p);normalizeState();state.currentDate=getTodayDateStr();syncViewToCurrentDate();fillMissingPastDaysAsRest();ensureDay(state.currentDate);saveState();renderAll();closeModal('backup-modal');showToast('파일에서 복원 완료!')}else showToast('올바른 백업 파일이 아닙니다')}catch(err){showToast('파일을 읽을 수 없습니다')}};r.readAsText(f);ev.target.value=''}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 function renderAll(){renderProj();renderToday();renderHealth();renderCal()}
 
