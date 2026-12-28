@@ -443,7 +443,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
     <h3>고정 일정 설정</h3>
     <button type="button" class="icon-close-btn" onclick="closeModal('fixed-modal')" aria-label="닫기">×</button>
   </div>
-  <div style="font-size:12px;color:var(--sub);margin-bottom:12px">일정별로 요일을 자유롭게 선택할 수 있으며, 수정 시 오늘부터 적용되어 이전 기록은 유지됩니다.</div>
+  <div style="font-size:12px;color:var(--sub);margin-bottom:12px">일정별로 요일을 자유롭게 선택할 수 있으며, 생성·수정 시 오늘부터 미래 일정에만 적용됩니다.</div>
   <button type="button" id="fx-add-top-btn" class="btn-dashed" style="margin-top:0;margin-bottom:12px" onclick="selectFixedSchedule(null)">+ 새 고정일정 추가</button>
   <div id="fixed-editor-box" class="fixed-editor-box" style="display:none">
     <div style="font-size:13px;font-weight:800;color:var(--action);margin-bottom:10px" id="fixed-editor-title">새 고정 일정 추가</div>
@@ -454,7 +454,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
     <div class="field"><label>시간 설정</label><div class="seg-toggle"><button type="button" class="seg-btn active" id="fx-time-on-btn" onclick="setFixedNoTime(false)">시간 지정</button><button type="button" class="seg-btn" id="fx-time-off-btn" onclick="setFixedNoTime(true)">시간 없음</button></div></div>
     <div class="time-grid" id="fx-time-fields"><div class="field"><label>시작 시각</label><input type="time" id="fx-start"></div><div class="field"><label>종료 시각</label><input type="time" id="fx-end"></div></div>
     <div class="field"><label>메모 (선택)</label><input type="text" id="fx-memo" placeholder="세부 메모"></div>
-    <div class="field" id="fx-scope-field" style="display:none"><label>적용 범위</label><div class="seg-toggle"><button type="button" class="seg-btn active" id="fx-scope-today-btn" onclick="setFixedScope('fromToday')">오늘부터 적용</button><button type="button" class="seg-btn" id="fx-scope-all-btn" onclick="setFixedScope('all')">과거 포함 전체</button></div></div>
     <div class="btn-row" style="justify-content:flex-end"><button class="btn-sm" id="fx-del-btn" style="color:var(--coral);display:none" onclick="deleteFixedItem()">삭제</button><button class="btn-sm" onclick="cancelFixedEdit()">취소</button><button class="btn-sm" style="background:var(--ink);color:#fff;border-color:var(--ink)" onclick="saveFixedDay()">적용</button></div>
   </div>
   <div id="fixed-days-list"></div>
@@ -540,7 +539,7 @@ function shiftDateStr(ds,delta){const[y,m,d]=ds.split('-').map(Number),dt=new Da
 let state={currentDate:getTodayDateStr(),viewYear:new Date().getFullYear(),viewMonth:new Date().getMonth()+1,lastSaved:'',updatedAt:0,suppList:[...DEFAULT_SUPPS],restCheckList:[...DEFAULT_REST_CHECKS],adhdList:[...DEFAULT_ADHD],weeklyFixed:createEmptyWeeklyFixed(),fixedSchedules:[],goals:[],days:{}};
 let syncCfg={token:'',gistId:''},syncDebounceTimer=null,isSyncing=false,lastCloudCheckAt=0;
 let editBlockIdx=-1,editBlockTodayOnly=false,editGoalIdx=-1,editPageGoalIdx=-1,editPageItemIdx=-1,editNovelGoalIdx=-1,editNovelEpIdx=-1;
-let editFixedId=null,selectedFixedDays=[],selectedFixedColor='pastel-purple',fixedNoTime=false,fixedApplyScope='fromToday';
+let editFixedId=null,selectedFixedDays=[],selectedFixedColor='pastel-purple',fixedNoTime=false;
 let suppEditMode=false,adhdEditMode=false,restCheckEditMode=false;
 
 function getNowTimeStr(){const n=new Date(),h=n.getHours(),m=String(n.getMinutes()).padStart(2,'0');return`${h<12?'오전':'오후'} ${h%12===0?12:h%12}:${m}`}
@@ -572,13 +571,14 @@ function normalizeWeeklyFixed(wf){
   return out;
 }
 function migrateFixedSchedules(){
+  const today=getTodayDateStr();
   if(Array.isArray(state.fixedSchedules)&&state.fixedSchedules.length){
     state.fixedSchedules=state.fixedSchedules.filter(f=>f&&f.name).map((f,i)=>({
       id:f.id||`fs_${i}_${Date.now()}`,legacyIds:Array.isArray(f.legacyIds)?f.legacyIds:[],
       short:f.short||f.name.slice(0,2),name:f.name,color:normalizeLegacyColor(f.color),
       days:Array.isArray(f.days)?[...new Set(f.days.map(Number).filter(n=>n>=0&&n<=6))]:[],
       noTime:!!f.noTime||(!f.start&&!f.end),start:f.noTime?'':(f.start||''),end:f.noTime?'':(f.end||''),
-      memo:f.memo||'',effectiveFrom:f.effectiveFrom||'2000-01-01',effectiveUntil:f.effectiveUntil||null
+      memo:f.memo||'',effectiveFrom:(!f.effectiveFrom||f.effectiveFrom==='2000-01-01')?today:f.effectiveFrom,effectiveUntil:f.effectiveUntil||null
     }));
     return;
   }
@@ -589,7 +589,7 @@ function migrateFixedSchedules(){
       const nt=!!f.noTime||(!f.start&&!f.end),col=normalizeLegacyColor(f.color);
       const key=[f.name,f.short||'',col,nt?'1':'0',nt?'':(f.start||''),nt?'':(f.end||''),f.memo||''].join('||');
       if(!map[key]){
-        map[key]={id:f.id||`fs_${dow}_${state.fixedSchedules.length}`,legacyIds:f.id?[f.id]:[],short:f.short||f.name.slice(0,2),name:f.name,color:col,days:[dow],noTime:nt,start:nt?'':(f.start||''),end:nt?'':(f.end||''),memo:f.memo||'',effectiveFrom:'2000-01-01',effectiveUntil:null};
+        map[key]={id:f.id||`fs_${dow}_${state.fixedSchedules.length}`,legacyIds:f.id?[f.id]:[],short:f.short||f.name.slice(0,2),name:f.name,color:col,days:[dow],noTime:nt,start:nt?'':(f.start||''),end:nt?'':(f.end||''),memo:f.memo||'',effectiveFrom:today,effectiveUntil:null};
         state.fixedSchedules.push(map[key]);
       }else{
         if(!map[key].days.includes(dow))map[key].days.push(dow);
@@ -1277,11 +1277,10 @@ function renderCal(){
   document.getElementById('cal-detail').innerHTML=`<div class="card-head" style="margin-bottom:6px;align-items:flex-start"><div class="card-head-left"><div class="card-title">${state.currentDate} (${DOW[cd]})</div>${pills}</div><button class="btn-sm" onclick="goEditToday()">타임라인 보기</button></div>${body}<div style="font-size:12px;color:var(--sub);padding-top:8px;border-top:1px solid var(--surface)">복용: ${day.supps.join(', ')||'없음'} / ADHD약: ${day.adhd}</div>`;
 }
 
-/* 고정일정 카드 + 요일 멀티 토글 + 오늘부터 적용(과거 보존) */
+/* 고정일정 카드 + 요일 멀티 토글 + 오늘부터 미래만 적용 */
 function openFixedModal(ev){if(ev)ev.stopPropagation();editFixedId=null;document.getElementById('fixed-editor-box').style.display='none';document.getElementById('fx-add-top-btn').style.display='block';renderFixedSchedulesList();document.getElementById('fixed-modal').classList.add('open');document.getElementById('fixed-modal-body').scrollTop=0}
 function openFixedDirect(fid,ev){if(ev)ev.stopPropagation();document.getElementById('fixed-modal').classList.add('open');selectFixedSchedule(fid)}
 function setFixedNoTime(v){fixedNoTime=!!v;document.getElementById('fx-time-on-btn').classList.toggle('active',!fixedNoTime);document.getElementById('fx-time-off-btn').classList.toggle('active',fixedNoTime);document.getElementById('fx-time-fields').style.display=fixedNoTime?'none':'grid'}
-function setFixedScope(sc){fixedApplyScope=sc;document.getElementById('fx-scope-today-btn').classList.toggle('active',sc==='fromToday');document.getElementById('fx-scope-all-btn').classList.toggle('active',sc==='all')}
 function renderDowToggles(){document.getElementById('fx-dow-toggles').innerHTML=DOW_ORDER.map(d=>`<button type="button" class="dow-btn ${selectedFixedDays.includes(d)?'active':''}" onclick="toggleFixedDow(${d})">${DOW[d]}</button>`).join('')}
 function toggleFixedDow(d){const idx=selectedFixedDays.indexOf(d);if(idx>=0)selectedFixedDays.splice(idx,1);else selectedFixedDays.push(d);renderDowToggles()}
 function renderFixedSchedulesList(){
@@ -1312,8 +1311,6 @@ function selectFixedSchedule(fid){
   document.getElementById('fx-short').value=f?(f.short||''):'';document.getElementById('fx-name').value=f?(f.name||''):'';
   document.getElementById('fx-start').value=(f&&f.start)?f.start:'15:00';document.getElementById('fx-end').value=(f&&f.end)?f.end:'17:00';
   document.getElementById('fx-memo').value=f?(f.memo||''):'';setFixedNoTime(f?isFixedNoTime(f):false);
-  const today=getTodayDateStr(),showScope=!!(f&&(!f.effectiveFrom||f.effectiveFrom<today));
-  document.getElementById('fx-scope-field').style.display=showScope?'block':'none';setFixedScope('fromToday');
   document.getElementById('fx-del-btn').style.display=f?'inline-block':'none';document.getElementById('fx-add-top-btn').style.display='none';
   document.getElementById('fixed-editor-box').style.display='block';
   renderDowToggles();renderFixedColorPalette();renderFixedSchedulesList();document.getElementById('fixed-modal-body').scrollTop=0;
@@ -1327,26 +1324,27 @@ function saveFixedDay(){
   const baseFields={short:document.getElementById('fx-short').value.trim()||name.slice(0,2),color:selectedFixedColor||'pastel-purple',name,days:[...selectedFixedDays],noTime:nt,start:nt?'':rs,end:nt?'':re,memo:document.getElementById('fx-memo').value.trim()};
   if(!editFixedId){
     state.fixedSchedules.push(Object.assign({id:`fs_${Date.now()}`,legacyIds:[],effectiveFrom:today,effectiveUntil:null},baseFields));
-    syncFixedSchedulesToDays(today);
   }else{
     const orig=state.fixedSchedules.find(x=>x.id===editFixedId);
     if(orig){
-      if(fixedApplyScope==='all'||(orig.effectiveFrom&&orig.effectiveFrom>=today)){Object.assign(orig,baseFields);syncFixedSchedulesToDays(fixedApplyScope==='all'?'2000-01-01':today)}
-      else{orig.effectiveUntil=yesterday;state.fixedSchedules.push(Object.assign({id:`fs_${Date.now()}`,legacyIds:[],effectiveFrom:today,effectiveUntil:null},baseFields));syncFixedSchedulesToDays(today)}
+      if(orig.effectiveFrom&&orig.effectiveFrom>=today){Object.assign(orig,baseFields)}
+      else{orig.effectiveUntil=yesterday;state.fixedSchedules.push(Object.assign({id:`fs_${Date.now()}`,legacyIds:[],effectiveFrom:today,effectiveUntil:null},baseFields))}
     }
   }
+  syncFixedSchedulesToDays(today);
   editFixedId=null;document.getElementById('fixed-editor-box').style.display='none';document.getElementById('fx-add-top-btn').style.display='block';
   saveState();renderFixedSchedulesList();renderAll();
-  showToast(fixedApplyScope==='all'?'고정 일정이 전체 기간에 반영되었습니다':'오늘부터 새 고정 일정이 적용됩니다 (이전 기록 유지)');
+  showToast('오늘부터 고정 일정이 적용됩니다');
 }
 function deleteFixedItem(){
   if(!editFixedId)return;const idx=state.fixedSchedules.findIndex(x=>x.id===editFixedId);if(idx<0)return;
   const orig=state.fixedSchedules[idx],today=getTodayDateStr(),yesterday=shiftDateStr(today,-1);
-  if(fixedApplyScope==='all'||(orig.effectiveFrom&&orig.effectiveFrom>=today)){state.fixedSchedules.splice(idx,1);syncFixedSchedulesToDays(fixedApplyScope==='all'?'2000-01-01':today)}
-  else{orig.effectiveUntil=yesterday;syncFixedSchedulesToDays(today)}
+  if(orig.effectiveFrom&&orig.effectiveFrom>=today){state.fixedSchedules.splice(idx,1)}
+  else{orig.effectiveUntil=yesterday}
+  syncFixedSchedulesToDays(today);
   editFixedId=null;document.getElementById('fixed-editor-box').style.display='none';document.getElementById('fx-add-top-btn').style.display='block';
   saveState();renderFixedSchedulesList();renderAll();
-  showToast(fixedApplyScope==='all'?'고정 일정이 완전히 삭제되었습니다':'오늘부터 고정 일정이 해제되었습니다 (이전 기록 유지)');
+  showToast('오늘부터 고정 일정이 해제되었습니다');
 }
 
 /* 브리핑 복사 & 백업/복원 */
