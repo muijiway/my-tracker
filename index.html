@@ -27,6 +27,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:0 1px 3px rgba(11,11,12,.03);border:1px solid rgba(11,11,12,.05)}
 .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
 .card-head-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.goal-head-badges{display:flex;align-items:center;gap:5px;flex-shrink:0}
 .card-title{font-size:16px;font-weight:800;letter-spacing:-0.3px;color:var(--ink)}
 .card-sub{font-size:12px;color:var(--sub);margin-top:2px}
 .empty-card{text-align:center;padding:32px 16px;color:var(--sub);font-size:13px;line-height:1.6}
@@ -146,9 +147,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
 .cal-dow{text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding-bottom:4px}
 .cal-cell{background:var(--surface);border:1px solid transparent;border-radius:12px;padding:6px 2px;min-height:58px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transition:border-color .15s}
+.cal-cell.has-dday{background:#FFF6F4;border-color:#FBD3C7}
 .cal-cell.selected{border:1.5px solid var(--ink);background:var(--card)}
+.cal-cell.has-dday.selected{border:1.5px solid var(--ink);background:#FFF6F4}
 .cal-num{font-size:12px;font-weight:800;color:var(--ink)}
 .cal-tag{font-size:9px;font-weight:700;margin-top:3px;padding:1px 5px;border-radius:999px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.cal-tag.t-dday{background:var(--coral-bg);color:var(--coral);font-weight:800}
 .cal-tag-btn{cursor:pointer;transition:transform .1s,opacity .15s}
 .cal-tag-btn:active{transform:scale(.92);opacity:.8}
 .cal-tag.is-skipped,.cal-detail-fixed-pill.is-skipped{text-decoration:line-through;opacity:.42}
@@ -158,8 +162,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
 .cal-dots-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;margin-top:4px;padding:2px 3px;border-radius:999px;cursor:pointer}
 .cal-mini-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .t-hr{color:var(--action);font-size:10px;font-weight:800;margin-top:2px}
-.cal-detail-fixed-pill{border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s,transform .1s;font-family:inherit}
-.cal-detail-fixed-pill:active{opacity:.78;transform:scale(.96)}
+.cal-detail-fixed-pill,.cal-detail-dday-pill{border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s,transform .1s;font-family:inherit}
+.cal-detail-dday-pill{background:var(--coral-bg);color:var(--coral)}
+.cal-detail-fixed-pill:active,.cal-detail-dday-pill:active{opacity:.78;transform:scale(.96)}
 .day-ratio-wrap{margin:12px 0}
 .day-ratio-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--surface);gap:2px}
 .day-ratio-seg{height:100%;transition:width .25s ease}
@@ -245,7 +250,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
   <div class="card">
     <div class="date-nav" style="margin-bottom:0">
       <button class="btn-sm" onclick="moveDate(-1)">&lt; 이전날</button>
-      <div class="date-pill" id="cur-date-label">2026-12-29 (화)</div>
+      <div class="date-pill" id="cur-date-label">2027-01-01 (금)</div>
       <button class="btn-sm" onclick="moveDate(1)">다음날 &gt;</button>
     </div>
   </div>
@@ -331,7 +336,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
         <div class="card-title">수면 계산기</div>
         <div class="card-sub">30분 뒤 입면 기준으로 최적 기상 시각을 계산합니다</div>
       </div>
-      <span class="badge b-blue" id="health-date-label">12/29</span>
+      <span class="badge b-blue" id="health-date-label">01/01</span>
     </div>
     <div class="awake-banner">
       <span class="awake-banner-label">오늘 총 활동 시간</span>
@@ -402,7 +407,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
     <div class="cal-nav">
       <div class="cal-nav-left">
         <button class="btn-xs" onclick="moveCalMonth(-1)">&lt;</button>
-        <div class="card-title" id="cal-month-title">2026년 12월</div>
+        <div class="card-title" id="cal-month-title">2027년 1월</div>
         <button class="btn-xs" onclick="moveCalMonth(1)">&gt;</button>
       </div>
       <div style="display:flex;gap:5px">
@@ -420,8 +425,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretend
   <h3 id="g-modal-title">목표 추가</h3>
   <div class="field"><label>목표 유형</label><select id="g-type" onchange="toggleGoalFields()"><option value="progress">수치 진행형 (예: 원고지 80매, 16장)</option><option value="checklist">체크리스트형 (예: 일정 준비, 피드백)</option><option value="pages">장면·페이지별 시간형 (그림책·웹툰 등)</option><option value="webnovel">웹소설 회차·글자수형 (1화 5,000자 기준)</option></select></div>
   <div class="field"><label>목표 제목</label><input type="text" id="g-title" placeholder="예: 새 프로젝트 집필"></div>
+  <div class="field"><label>D-Day 기준 날짜 (선택 · 기록 달력 연동)</label><input type="date" id="g-target-date"></div>
   <div id="g-progress-fields"><div class="time-grid"><div class="field"><label>현재 수치</label><input type="number" id="g-current" value="0" min="0"></div><div class="field"><label>목표 수치</label><input type="number" id="g-target" value="80" min="1"></div></div><div class="field"><label>단위</label><input type="text" id="g-unit" placeholder="예: 매, 장, 시간, 회" value="매"></div><div class="field"><label>부제 / 설명 (선택)</label><input type="text" id="g-subtitle" placeholder="예: 분량 기준이나 간단한 메모"></div></div>
-  <div id="g-checklist-fields" style="display:none"><div class="field"><label>D-Day 기준 날짜 (선택)</label><input type="date" id="g-target-date"></div><div class="field"><label>배지 문구 (D-Day 미입력 시 표시)</label><input type="text" id="g-badge-text" placeholder="예: 진행 중, 피드백 대기"></div></div>
+  <div id="g-checklist-fields" style="display:none"><div class="field"><label>배지 문구 (D-Day 미입력 시 표시)</label><input type="text" id="g-badge-text" placeholder="예: 진행 중, 피드백 대기"></div></div>
   <div id="g-pages-fields" style="display:none"><div class="time-grid"><div class="field"><label>목표 장수</label><input type="number" id="g-page-count" value="16" min="1" max="100"></div><div class="field"><label>새 장 기본 예상(시간)</label><input type="number" id="g-page-default-hr" value="3" min="0.5" step="0.5"></div></div><div class="field"><label>단위</label><input type="text" id="g-page-unit" placeholder="예: 장, 컷, 화, 페이지" value="장"></div><div class="field"><label>부제 / 마감 메모 (선택)</label><input type="text" id="g-page-subtitle" placeholder="예: 1차 스케치 마감 목표"></div></div>
   <div id="g-novel-fields" style="display:none"><div class="time-grid"><div class="field"><label>목표 회차 수 (화)</label><input type="number" id="g-novel-count" value="10" min="1" max="200"></div><div class="field"><label>1화당 목표 글자수</label><input type="number" id="g-novel-chars" value="5000" min="500" step="500"></div></div><div class="field"><label>부제 / 메모 (선택)</label><input type="text" id="g-novel-subtitle" placeholder="예: 공백 포함 1화 5,000자 기준"></div></div>
   <div class="btn-row" style="justify-content:flex-end;margin-top:14px"><button class="btn-sm" id="g-del-btn" style="color:var(--coral);display:none" onclick="deleteGoal()">삭제</button><button class="btn-sm" onclick="closeModal('goal-modal')">취소</button><button class="btn-sm" style="background:var(--ink);color:#fff;border-color:var(--ink)" onclick="saveGoal()">저장</button></div>
@@ -607,6 +613,7 @@ function getFixedListForDate(ds){
     return true;
   }).sort((a,b)=>{const an=isFixedNoTime(a),bn=isFixedNoTime(b);if(an&&!bn)return-1;if(!an&&bn)return 1;return an&&bn?0:toMin(a.start)-toMin(b.start)});
 }
+function getDdayGoalsForDate(ds){return(state.goals||[]).filter(g=>g&&g.targetDate===ds)}
 function getActiveFixedSchedules(){const today=getTodayDateStr();return(state.fixedSchedules||[]).filter(f=>!f.effectiveUntil||f.effectiveUntil>=today)}
 function isFixedNoTime(f){return!f||!!f.noTime||(!f.start&&!f.end)}
 function formatFixedTimeRange(f){if(isFixedNoTime(f))return'시간 없음';if(f.start&&f.end)return`${fmtAmp(f.start)} ~ ${fmtAmp(f.end)}`;return f.start?fmtAmp(f.start):'시간 없음'}
@@ -849,6 +856,7 @@ function switchTab(id,btn){
   if(id==='today'||id==='health')ensureDay(state.currentDate);
   renderAll();
 }
+function goProjTab(ev){if(ev)ev.stopPropagation();switchTab('proj',document.querySelectorAll('.tab-btn')[0])}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
 
 /* 1. 진행표 */
@@ -859,19 +867,20 @@ function renderProj(){
   const c=document.getElementById('goals-container');
   if(!state.goals.length){c.innerHTML=`<div class="card empty-card"><div class="empty-title">목표를 추가해 보세요</div><div>아래 '+ 목표 추가' 버튼을 눌러 진행 중인 프로젝트나<br>체크리스트, 그림책·웹소설 작업을 자유롭게 관리할 수 있어요.</div></div>`;return}
   c.innerHTML=state.goals.map((g,idx)=>{
+    const ddayBadge=g.targetDate?`<span class="badge b-red">${calcDDay(g.targetDate)}</span>`:'';
     if(g.type==='progress'){
       const pct=g.target>0?Math.min(100,Math.round((g.current/g.target)*100)):0,u=g.unit||'매';
-      return`<div class="card goal-card" data-goal-idx="${idx}"><div class="card-head"><div class="card-head-left"><span class="drag-handle" data-idx="${idx}">⋮⋮</span><div class="card-title">${g.title}</div><button class="btn-xs" onclick="openGoalModal(${idx})">편집</button></div><span class="badge b-blue">${pct}%</span></div><div style="font-size:13px;color:var(--sub);font-weight:600">현재 <span style="color:var(--text);font-weight:800">${g.current}</span>${u} / 목표 ${g.target}${u}${g.subtitle?`<div style="font-size:11px;color:var(--sub);font-weight:500;margin-top:2px">${g.subtitle}</div>`:''}</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="btn-row"><button class="btn-sm" onclick="adjGoal(${idx},-5)">-5${u}</button><button class="btn-sm" onclick="adjGoal(${idx},-1)">-1${u}</button><button class="btn-sm" onclick="adjGoal(${idx},1)">+1${u}</button><button class="btn-sm" onclick="adjGoal(${idx},5)">+5${u}</button></div></div>`;
+      return`<div class="card goal-card" data-goal-idx="${idx}"><div class="card-head"><div class="card-head-left"><span class="drag-handle" data-idx="${idx}">⋮⋮</span><div class="card-title">${g.title}</div><button class="btn-xs" onclick="openGoalModal(${idx})">편집</button></div><div class="goal-head-badges">${ddayBadge}<span class="badge b-blue">${pct}%</span></div></div><div style="font-size:13px;color:var(--sub);font-weight:600">현재 <span style="color:var(--text);font-weight:800">${g.current}</span>${u} / 목표 ${g.target}${u}${g.subtitle?`<div style="font-size:11px;color:var(--sub);font-weight:500;margin-top:2px">${g.subtitle}</div>`:''}</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="btn-row"><button class="btn-sm" onclick="adjGoal(${idx},-5)">-5${u}</button><button class="btn-sm" onclick="adjGoal(${idx},-1)">-1${u}</button><button class="btn-sm" onclick="adjGoal(${idx},1)">+1${u}</button><button class="btn-sm" onclick="adjGoal(${idx},5)">+5${u}</button></div></div>`;
     }else if(g.type==='pages'){
       const ps=Array.isArray(g.pages)?g.pages:[],u=g.unit||'장',tot=ps.length,dn=ps.filter(p=>p.done).length,rm=tot-dn,rh=ps.filter(p=>!p.done).reduce((s,p)=>s+(Number(p.hours)||0),0),pct=tot>0?Math.round((dn/tot)*100):0,col=!!g.collapsed;
       const ph=col?'':`<div class="page-list-wrap">${ps.map((p,pi)=>{const hs=fmtHours(p.hours),bl=p.done?`완료 · ${hs}`:(p.tag?`${p.tag} · ${hs}`:hs);return`<div class="page-item ${p.done?'done':''}"><div class="page-top"><div class="page-left"><div class="check-circle ${p.done?'checked':''}" onclick="togglePageDone(${idx},${pi})">${p.done?'✓':''}</div><div><div class="page-title">${p.title}</div>${p.memo?`<div class="page-memo">${p.memo}</div>`:''}</div></div><span class="badge ${getPageTagBadgeClass(p.tag,p.done)}">${bl}</span></div><div class="page-actions"><div class="stepper"><button onclick="adjPageHours(${idx},${pi},-0.5)">-</button><span>${hs}</span><button onclick="adjPageHours(${idx},${pi},0.5)">+</button></div><button class="btn-xs" onclick="openPageModal(${idx},${pi})">편집</button></div></div>`}).join('')}</div>`;
-      return`<div class="card goal-card" data-goal-idx="${idx}"><div class="card-head"><div class="card-head-left"><span class="drag-handle" data-idx="${idx}">⋮⋮</span><div class="card-title">${g.title}</div><button class="btn-xs" onclick="openGoalModal(${idx})">편집</button></div><span class="badge b-blue">${pct}%</span></div>${g.subtitle?`<div style="font-size:12px;color:var(--sub);margin-bottom:4px">${g.subtitle}</div>`:''}<div class="page-summary-badges"><span class="badge b-blue">${dn}/${tot}${u} 완료</span><span class="badge b-sky">${rm}${u} 남음</span><span class="badge b-purple">남은 예상 ${fmtHours(rh)}</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="page-controls-bar"><button class="btn-xs" onclick="toggleGoalCollapse(${idx})">${col?`목록 펼치기 (${tot}${u}) ▼`:'목록 접기 ▲'}</button><div style="display:flex;gap:5px"><button class="btn-xs" onclick="removeLastPage(${idx})">- ${u} 빼기</button><button class="btn-xs" style="background:var(--action-bg);color:var(--action);border-color:transparent" onclick="openPageModal(${idx},-1)">+ ${u} 추가</button></div></div>${ph}</div>`;
+      return`<div class="card goal-card" data-goal-idx="${idx}"><div class="card-head"><div class="card-head-left"><span class="drag-handle" data-idx="${idx}">⋮⋮</span><div class="card-title">${g.title}</div><button class="btn-xs" onclick="openGoalModal(${idx})">편집</button></div><div class="goal-head-badges">${ddayBadge}<span class="badge b-blue">${pct}%</span></div></div>${g.subtitle?`<div style="font-size:12px;color:var(--sub);margin-bottom:4px">${g.subtitle}</div>`:''}<div class="page-summary-badges"><span class="badge b-blue">${dn}/${tot}${u} 완료</span><span class="badge b-sky">${rm}${u} 남음</span><span class="badge b-purple">남은 예상 ${fmtHours(rh)}</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="page-controls-bar"><button class="btn-xs" onclick="toggleGoalCollapse(${idx})">${col?`목록 펼치기 (${tot}${u}) ▼`:'목록 접기 ▲'}</button><div style="display:flex;gap:5px"><button class="btn-xs" onclick="removeLastPage(${idx})">- ${u} 빼기</button><button class="btn-xs" style="background:var(--action-bg);color:var(--action);border-color:transparent" onclick="openPageModal(${idx},-1)">+ ${u} 추가</button></div></div>${ph}</div>`;
     }else if(g.type==='webnovel'){
       const eps=Array.isArray(g.episodes)?g.episodes:[],cp=Math.max(500,Number(g.charsPerEp)||5000),tot=eps.length,dn=eps.filter(e=>e.done).length,tc=eps.reduce((s,e)=>s+(Number(e.chars)||0),0),ttc=tot*cp,pct=ttc>0?Math.min(100,Math.round((tc/ttc)*100)):0,col=!!g.collapsed;
       const eh=col?'':`<div class="page-list-wrap">${eps.map((ep,ei)=>{const ch=Number(ep.chars)||0,epPct=Math.min(100,Math.round((ch/cp)*100)),bt=ep.done?`완료 · ${fmtComma(ch)}자`:`${fmtComma(ch)} / ${fmtComma(cp)}자`;return`<div class="page-item ${ep.done?'done':''}"><div class="page-top"><div class="page-left"><div class="check-circle ${ep.done?'checked':''}" onclick="toggleNovelDone(${idx},${ei})">${ep.done?'✓':''}</div><div><div class="page-title">${ep.title}</div>${ep.memo?`<div class="page-memo">${ep.memo}</div>`:''}<div class="page-conv">원고지 약 ${calcManuscriptPages(ch)}매 · A4 약 ${calcA4Pages(ch)}장</div></div></div><span class="badge ${(ep.done||ch>=cp)?'b-blue':'b-sky'}">${bt}</span></div><div class="mini-bar"><div class="mini-bar-fill" style="width:${epPct}%"></div></div><div class="page-actions"><button class="btn-xs" onclick="adjNovelChars(${idx},${ei},-500)">-500</button><button class="btn-xs" onclick="adjNovelChars(${idx},${ei},500)">+500</button><button class="btn-xs" onclick="adjNovelChars(${idx},${ei},1000)">+1,000</button><button class="btn-xs" onclick="openNovelEpModal(${idx},${ei})">편집</button></div></div>`}).join('')}</div>`;
-      return`<div class="card goal-card" data-goal-idx="${idx}"><div class="card-head"><div class="card-head-left"><span class="drag-handle" data-idx="${idx}">⋮⋮</span><div class="card-title">${g.title}</div><button class="btn-xs" onclick="openGoalModal(${idx})">편집</button></div><span class="badge b-blue">${pct}%</span></div>${g.subtitle?`<div style="font-size:12px;color:var(--sub);margin-bottom:4px">${g.subtitle}</div>`:''}<div class="page-summary-badges"><span class="badge b-blue">${dn}/${tot}화 완료</span><span class="badge b-sky">누적 ${fmtComma(tc)}자</span><span class="badge b-purple">원고지 약 ${calcManuscriptPages(tc)}매 · A4 약 ${calcA4Pages(tc)}장</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="page-controls-bar"><button class="btn-xs" onclick="toggleGoalCollapse(${idx})">${col?`회차 펼치기 (${tot}화) ▼`:'회차 접기 ▲'}</button><div style="display:flex;gap:5px"><button class="btn-xs" onclick="removeLastNovelEp(${idx})">- 화 빼기</button><button class="btn-xs" style="background:var(--action-bg);color:var(--action);border-color:transparent" onclick="openNovelEpModal(${idx},-1)">+ 화 추가</button></div></div>${eh}</div>`;
+      return`<div class="card goal-card" data-goal-idx="${idx}"><div class="card-head"><div class="card-head-left"><span class="drag-handle" data-idx="${idx}">⋮⋮</span><div class="card-title">${g.title}</div><button class="btn-xs" onclick="openGoalModal(${idx})">편집</button></div><div class="goal-head-badges">${ddayBadge}<span class="badge b-blue">${pct}%</span></div></div>${g.subtitle?`<div style="font-size:12px;color:var(--sub);margin-bottom:4px">${g.subtitle}</div>`:''}<div class="page-summary-badges"><span class="badge b-blue">${dn}/${tot}화 완료</span><span class="badge b-sky">누적 ${fmtComma(tc)}자</span><span class="badge b-purple">원고지 약 ${calcManuscriptPages(tc)}매 · A4 약 ${calcA4Pages(tc)}장</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="page-controls-bar"><button class="btn-xs" onclick="toggleGoalCollapse(${idx})">${col?`회차 펼치기 (${tot}화) ▼`:'회차 접기 ▲'}</button><div style="display:flex;gap:5px"><button class="btn-xs" onclick="removeLastNovelEp(${idx})">- 화 빼기</button><button class="btn-xs" style="background:var(--action-bg);color:var(--action);border-color:transparent" onclick="openNovelEpModal(${idx},-1)">+ 화 추가</button></div></div>${eh}</div>`;
     }else{
-      const bh=g.targetDate?`<span class="badge b-red">${calcDDay(g.targetDate)}</span>`:(g.badgeText?`<span class="badge b-green">${g.badgeText}</span>`:'');
+      const bh=ddayBadge||(g.badgeText?`<span class="badge b-green">${g.badgeText}</span>`:'');
       const ih=(g.items||[]).map((it,i)=>`<div class="check-list-item"><div class="check-list-left ${it.done?'done-text':''}" onclick="toggleGoalItem(${idx},${i})"><div class="check-circle ${it.done?'checked':''}">${it.done?'✓':''}</div><span>${it.text}</span></div><button class="del-x" onclick="delGoalItem(${idx},${i})">×</button></div>`).join('');
       return`<div class="card goal-card" data-goal-idx="${idx}"><div class="card-head"><div class="card-head-left"><span class="drag-handle" data-idx="${idx}">⋮⋮</span><div class="card-title">${g.title}</div><button class="btn-xs" onclick="openGoalModal(${idx})">편집</button></div>${bh}</div><div>${ih}</div><div class="add-row"><input type="text" id="goal-inp-${idx}" class="input-box" placeholder="할 일 추가" onkeydown="if(event.key==='Enter')addGoalItem(${idx})"><button class="btn-sm" onclick="addGoalItem(${idx})">추가</button></div></div>`;
     }
@@ -954,7 +963,7 @@ function openGoalModal(idx){
 }
 function saveGoal(){
   const t=document.getElementById('g-type').value,title=document.getElementById('g-title').value.trim()||'새 목표',ex=editGoalIdx>=0?state.goals[editGoalIdx]:null;
-  const obj={id:ex?ex.id:'g_'+Date.now(),type:t,title};
+  const obj={id:ex?ex.id:'g_'+Date.now(),type:t,title,targetDate:document.getElementById('g-target-date').value||''};
   if(t==='progress'){obj.current=Math.max(0,Number(document.getElementById('g-current').value)||0);obj.target=Math.max(1,Number(document.getElementById('g-target').value)||1);obj.unit=document.getElementById('g-unit').value.trim()||'개';obj.subtitle=document.getElementById('g-subtitle').value.trim()}
   else if(t==='pages'){
     const u=document.getElementById('g-page-unit').value.trim()||'장',cnt=Math.min(100,Math.max(1,Number(document.getElementById('g-page-count').value)||1)),dh=Math.max(0,Number(document.getElementById('g-page-default-hr').value)||3);
@@ -966,11 +975,11 @@ function saveGoal(){
     obj.charsPerEp=cp;obj.subtitle=document.getElementById('g-novel-subtitle').value.trim();
     if(ex&&ex.type==='webnovel'&&Array.isArray(ex.episodes)){let up=ex.episodes.slice(0,cnt);while(up.length<cnt)up.push({title:`${up.length+1}화`,chars:0,memo:'',done:false});obj.episodes=up;obj.collapsed=!!ex.collapsed}
     else{obj.episodes=Array.from({length:cnt},(_,i)=>({title:`${i+1}화`,chars:0,memo:'',done:false}));obj.collapsed=false}
-  }else{obj.targetDate=document.getElementById('g-target-date').value;obj.badgeText=document.getElementById('g-badge-text').value.trim();obj.items=(ex&&Array.isArray(ex.items))?ex.items:[]}
+  }else{obj.badgeText=document.getElementById('g-badge-text').value.trim();obj.items=(ex&&Array.isArray(ex.items))?ex.items:[]}
   if(editGoalIdx>=0)state.goals[editGoalIdx]=obj;else state.goals.push(obj);
-  closeModal('goal-modal');saveState();renderProj();showToast('목표가 저장되었습니다');
+  closeModal('goal-modal');saveState();renderAll();showToast('목표가 저장되었습니다');
 }
-function deleteGoal(){if(editGoalIdx>=0){state.goals.splice(editGoalIdx,1);closeModal('goal-modal');saveState();renderProj();showToast('목표가 삭제되었습니다')}}
+function deleteGoal(){if(editGoalIdx>=0){state.goals.splice(editGoalIdx,1);closeModal('goal-modal');saveState();renderAll();showToast('목표가 삭제되었습니다')}}
 
 /* 2. 일어났어 (기상/시작 시각 자동 연동 + 오늘만 패스 자동 이어짐) */
 function moveDate(d){state.currentDate=shiftDateStr(state.currentDate,d);syncViewToCurrentDate();ensureDay(state.currentDate);saveLocalOnly();renderAll()}
@@ -1227,7 +1236,13 @@ function renderCal(){
   const fd=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
   let html=DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('')+'<div></div>'.repeat(fd);
   for(let d=1;d<=dim;d++){
-    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,sel=ds===state.currentDate,fl=getFixedListForDate(ds),dObj=state.days[ds],isRestDay=!!(dObj&&dObj.restMode&&dObj.restMode.active);
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,sel=ds===state.currentDate,fl=getFixedListForDate(ds),ddList=getDdayGoalsForDate(ds),dObj=state.days[ds],isRestDay=!!(dObj&&dObj.restMode&&dObj.restMode.active);
+    let ddayHtml='';
+    if(ddList.length===1){
+      ddayHtml=`<div class="cal-tag t-dday" title="D-Day: ${ddList[0].title}">${ddList[0].title}</div>`;
+    }else if(ddList.length>=2){
+      ddayHtml=`<div class="cal-tag t-dday" title="${ddList.map(x=>x.title).join(', ')}">${ddList[0].title} +${ddList.length-1}</div>`;
+    }
     let tagHtml='';
     if(fl.length===1){
       const f=fl[0],st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(dObj,f),sk=isRestDay||!!(mt&&mt.skipped);
@@ -1243,11 +1258,12 @@ function renderCal(){
       const wm=dObj.blocks.filter(b=>!b.skipped&&b.type==='work'&&b.done).reduce((a,b)=>a+diffMin(b.start,b.end),0);
       if(wm>0)hrHtml=`<div class="t-hr">${(wm/60).toFixed(1)}h</div>`;
     }
-    html+=`<div class="cal-cell ${sel?'selected':''}" onclick="selectCalDate('${ds}')"><div class="cal-num">${d}</div>${tagHtml}${hrHtml}</div>`;
+    html+=`<div class="cal-cell ${ddList.length?'has-dday':''} ${sel?'selected':''}" onclick="selectCalDate('${ds}')"><div class="cal-num">${d}</div>${ddayHtml}${tagHtml}${hrHtml}</div>`;
   }
   document.getElementById('cal-grid').innerHTML=html;
 
-  const day=state.days[state.currentDate],cd=getDow(state.currentDate),cfl=getFixedListForDate(state.currentDate),isRest=!!(day&&day.restMode&&day.restMode.active);
+  const day=state.days[state.currentDate],cd=getDow(state.currentDate),cfl=getFixedListForDate(state.currentDate),curDdays=getDdayGoalsForDate(state.currentDate),isRest=!!(day&&day.restMode&&day.restMode.active);
+  const ddayPills=curDdays.map(g=>`<button type="button" class="cal-detail-dday-pill" onclick="goProjTab(event)" title="눌러서 진행표로 이동">${calcDDay(g.targetDate)} · ${g.title}</button>`).join('');
   const pills=cfl.map(f=>{
     const st=getFixedColorStyle(f.color),mt=findMatchingFixedBlock(day,f),sk=isRest||!!(mt&&mt.skipped),dsStart=(mt&&mt.start)?mt.start:f.start;
     const tp=isRest?'':(sk?' 패스':((!isFixedNoTime(f)&&dsStart)?` ${fmtAmp(dsStart)}`:''));
@@ -1256,7 +1272,7 @@ function renderCal(){
   }).join('');
 
   if(!day){
-    document.getElementById('cal-detail').innerHTML=`<div class="card-head" style="margin-bottom:6px;align-items:flex-start"><div class="card-head-left"><div class="card-title">${state.currentDate} (${DOW[cd]})</div>${pills}</div><button class="btn-sm" onclick="goEditToday()">기록 시작</button></div><div style="font-size:13px;color:var(--sub);text-align:center;padding:18px 0 8px">기록되지 않은 날입니다</div>`;
+    document.getElementById('cal-detail').innerHTML=`<div class="card-head" style="margin-bottom:6px;align-items:flex-start"><div class="card-head-left"><div class="card-title">${state.currentDate} (${DOW[cd]})</div>${ddayPills}${pills}</div><button class="btn-sm" onclick="goEditToday()">기록 시작</button></div><div style="font-size:13px;color:var(--sub);text-align:center;padding:18px 0 8px">기록되지 않은 날입니다</div>`;
     return;
   }
 
@@ -1274,7 +1290,7 @@ function renderCal(){
     const legs=tot>0?cfg.filter(s=>mins[s.k]>0).map(s=>`<span class="legend-item"><span class="legend-dot" style="background:${s.bg}"></span>${s.l} <span class="legend-val">${fmtDur(mins[s.k])}</span> (${Math.round((mins[s.k]/tot)*100)}%)</span>`).join(''):'<span class="legend-item">기록된 타임라인 블록이 없습니다</span>';
     body=`<div style="font-size:12px;color:var(--sub);margin-bottom:10px">기상 ${fmtAmp(day.wake)} / 작업 시작 ${fmtAmp(day.start)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"><span class="badge b-blue">순수 실작업 ${fmtDur(mins.work)}</span><span class="badge b-sky">총 기록 시간 ${fmtDur(tot)}</span></div><div class="day-ratio-wrap"><div class="day-ratio-bar">${segs}</div><div class="day-ratio-legend">${legs}</div></div>`;
   }
-  document.getElementById('cal-detail').innerHTML=`<div class="card-head" style="margin-bottom:6px;align-items:flex-start"><div class="card-head-left"><div class="card-title">${state.currentDate} (${DOW[cd]})</div>${pills}</div><button class="btn-sm" onclick="goEditToday()">타임라인 보기</button></div>${body}<div style="font-size:12px;color:var(--sub);padding-top:8px;border-top:1px solid var(--surface)">복용: ${day.supps.join(', ')||'없음'} / ADHD약: ${day.adhd}</div>`;
+  document.getElementById('cal-detail').innerHTML=`<div class="card-head" style="margin-bottom:6px;align-items:flex-start"><div class="card-head-left"><div class="card-title">${state.currentDate} (${DOW[cd]})</div>${ddayPills}${pills}</div><button class="btn-sm" onclick="goEditToday()">타임라인 보기</button></div>${body}<div style="font-size:12px;color:var(--sub);padding-top:8px;border-top:1px solid var(--surface)">복용: ${day.supps.join(', ')||'없음'} / ADHD약: ${day.adhd}</div>`;
 }
 
 /* 고정일정 카드 + 요일 멀티 토글 + 오늘부터 미래만 적용 */
@@ -1354,10 +1370,11 @@ function copyBriefing(){
   const day=state.days[state.currentDate],act=day.blocks.filter(b=>!b.skipped),wm=act.filter(b=>b.type==='work').reduce((a,b)=>a+diffMin(b.start,b.end),0),tm=act.reduce((a,b)=>a+diffMin(b.start,b.end),0);
   const prep=day.sleepPrep||'22:00',fm=toMin(prep)+30,isRest=!!(day.restMode&&day.restMode.active);
   const gl=state.goals.length?state.goals.map(g=>{
-    if(g.type==='progress')return`- ${g.title}: ${g.current}/${g.target}${g.unit||''} (${g.target>0?Math.round((g.current/g.target)*100):0}%)`;
-    if(g.type==='pages'){const ps=g.pages||[],dn=ps.filter(p=>p.done).length,rh=ps.filter(p=>!p.done).reduce((s,p)=>s+(Number(p.hours)||0),0);return`- ${g.title}: ${dn}/${ps.length}${g.unit||'장'} 완료, 남은 예상 ${fmtHours(rh)}`}
-    if(g.type==='webnovel'){const eps=g.episodes||[],dn=eps.filter(e=>e.done).length,tc=eps.reduce((s,e)=>s+(Number(e.chars)||0),0);return`- ${g.title}: ${dn}/${eps.length}화 완료, 누적 ${fmtComma(tc)}자 (원고지 약 ${calcManuscriptPages(tc)}매)`}
-    return`- ${g.title}: ${(g.items||[]).filter(i=>i.done).length}/${(g.items||[]).length} 완료`;
+    const dd=g.targetDate?` [${calcDDay(g.targetDate)}]`:'';
+    if(g.type==='progress')return`- ${g.title}${dd}: ${g.current}/${g.target}${g.unit||''} (${g.target>0?Math.round((g.current/g.target)*100):0}%)`;
+    if(g.type==='pages'){const ps=g.pages||[],dn=ps.filter(p=>p.done).length,rh=ps.filter(p=>!p.done).reduce((s,p)=>s+(Number(p.hours)||0),0);return`- ${g.title}${dd}: ${dn}/${ps.length}${g.unit||'장'} 완료, 남은 예상 ${fmtHours(rh)}`}
+    if(g.type==='webnovel'){const eps=g.episodes||[],dn=eps.filter(e=>e.done).length,tc=eps.reduce((s,e)=>s+(Number(e.chars)||0),0);return`- ${g.title}${dd}: ${dn}/${eps.length}화 완료, 누적 ${fmtComma(tc)}자 (원고지 약 ${calcManuscriptPages(tc)}매)`}
+    return`- ${g.title}${dd}: ${(g.items||[]).filter(i=>i.done).length}/${(g.items||[]).length} 완료`;
   }):['- 등록된 목표 없음'];
   const tl=isRest
     ?[`2) 오늘(${state.currentDate} ${DOW[getDow(state.currentDate)]}) 휴식일 기록:`,`- 모드: ${day.restMode.title} (ON)`,`- 기상: ${fmtAmp(day.wake)} / 수면 예정: ${fmtAmp(prep)} (예상 입면 ${fmtAmp(fromMin(fm))})`,`- 휴식 회복 체크: ${day.restMode.checks.join(', ')||'없음'}`,day.restMode.memo?`- 메모: ${day.restMode.memo}`:''].filter(Boolean)
